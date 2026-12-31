@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="code">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 76 — Compiler Design &amp; Programming Languages Engineering Lab | مختبر هندسة تصميم المترجمات ولغات البرمجة — المطور مرتضى</title>
+<meta name="description" content="Interactive bilingual compiler design lab: lexer, regex to NFA (Thompson), FIRST/FOLLOW and LL(1), Pratt expression parser and AST, type checking and symbol table, three-address code, optimization, CFG dominators and liveness, register allocation graph coloring, strict compile-log CSV. Simplified/educational models labelled, synthetic samples labelled.">
+<style>
+:root{--bg:#050b18;--card:rgba(13,27,48,.84);--line:rgba(56,189,248,.28);--txt:#e8f4ff;--mut:#9db8d2;--em:#34d399;--sky:#38bdf8;--vio:#a78bfa;--red:#ef4444;--amber:#fbbf24;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -5%,rgba(167,139,250,.22),transparent 60%),radial-gradient(900px 550px at 5% 0%,rgba(52,211,153,.16),transparent 55%),var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+#mzCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:.45}
+#mzGlow{position:fixed;left:0;top:0;width:340px;height:340px;will-change:transform;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(56,189,248,.20),transparent 65%);transform:translate(-50%,-50%);opacity:0;transition:opacity .4s}
+#mzGlow.shown{opacity:1}
+@media(pointer:coarse){#mzGlow{display:none}}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:4px;z-index:60;width:0;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio))}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+nav{position:sticky;top:10px;z-index:50;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(8,18,36,.86);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:16px;padding:9px 13px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+nav .brand{font-weight:900;letter-spacing:.4px;background:linear-gradient(90deg,#a7f3d0,var(--sky),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--txt);text-decoration:none;font-size:.86rem;padding:6px 10px;border-radius:999px;border:1px solid transparent;transition:.25s;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{border-color:var(--line);background:rgba(56,189,248,.12);transform:translateY(-1px)}
+#langBtn{margin-inline-start:auto;cursor:pointer;border:1px solid var(--line);background:linear-gradient(90deg,rgba(52,211,153,.18),rgba(56,189,248,.18));color:var(--txt);border-radius:999px;padding:6px 16px;font-weight:700;min-height:44px}
+.hero{position:relative;margin-top:16px;border-radius:24px;padding:2px;background:conic-gradient(from var(--mz-ang,0deg),var(--em),var(--sky),var(--vio),var(--em));animation:mzspin 9s linear infinite}
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mzspin{to{--mz-ang:360deg}}
+.hero-in{background:rgba(6,14,30,.93);border-radius:22px;padding:22px 22px 14px;overflow:hidden}
+.hero .kick{color:var(--em);font-weight:800;letter-spacing:1.2px;font-size:.8rem}
+h1{margin:6px 0 4px;font-size:clamp(1.5rem,4.6vw,2.65rem);line-height:1.25;background:linear-gradient(90deg,#a7f3d0,var(--sky),var(--vio),#a7f3d0);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mzflow 7s linear infinite;filter:drop-shadow(0 0 14px rgba(56,189,248,.35))}
+@keyframes mzflow{to{background-position:220% 0}}
+.hero p{color:var(--mut);margin:6px 0;max-width:900px}
+#heroCanvas{width:100%;height:300px;display:block;margin-top:8px}
+section{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 10px 34px rgba(0,0,0,.35);scroll-margin-top:84px;position:relative;overflow:hidden}
+section::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio),var(--em));background-size:220% 100%;animation:mzflow 6s linear infinite}
+h2{margin:0 0 6px;font-size:1.28rem}h3{margin:14px 0 6px}
+.sub{color:var(--mut);margin:4px 0 12px}.small{font-size:.86rem;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.kpi{background:linear-gradient(160deg,rgba(16,34,60,.92),rgba(10,22,42,.92));border:1px solid var(--line);border-radius:16px;padding:13px;position:relative;overflow:hidden;animation:mzpulseGlow 3.4s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:1.1s}.kpi:nth-child(3n+1){animation-delay:.5s}
+@keyframes mzpulseGlow{0%,100%{box-shadow:0 0 0 rgba(56,189,248,0)}50%{box-shadow:0 0 10px rgba(56,189,248,.22)}}
+.kpi .kl{font-size:.8rem;color:var(--mut);min-height:2.4em}
+.kpi .kv{font-size:1.42rem;font-weight:900;overflow-wrap:anywhere;word-break:break-word;background:linear-gradient(90deg,#a7f3d0,var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;text-align:start}
+.kpi .ku{font-size:.78rem;color:var(--mut)}
+.bar{height:7px;border-radius:99px;background:rgba(56,189,248,.14);margin-top:9px;overflow:hidden}
+.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));transition:width .65s cubic-bezier(.2,.8,.2,1);position:relative}
+.bar>div::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200% 100%;animation:mzshine 2.6s linear infinite}
+@keyframes mzshine{to{background-position:-200% 0}}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:11px;margin:12px 0}
+.f label{display:block;font-size:.82rem;color:var(--mut);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;background:rgba(5,13,28,.9);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:9px 11px;font:inherit;min-height:42px}
+.f textarea{min-height:120px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.f.wide{grid-column:1/-1}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--sky);outline-offset:1px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px}
+.res .row{background:rgba(5,13,28,.62);border:1px solid rgba(56,189,248,.16);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.res .row.cheapest{border-color:rgba(52,211,153,.75);background:rgba(52,211,153,.14);box-shadow:0 0 0 1px rgba(52,211,153,.45) inset}
+.res .rl{color:var(--mut);font-size:.86rem}.res .rv{font-weight:800;direction:ltr;text-align:end;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+canvas.chart{width:100%;height:190px;display:block;margin-top:12px;background:rgba(5,13,28,.55);border:1px solid rgba(56,189,248,.16);border-radius:14px}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:rgba(5,13,28,.7);border:1px dashed rgba(52,211,153,.4);border-radius:12px;padding:10px 13px;margin-top:12px;direction:ltr;text-align:left;overflow-x:auto;white-space:nowrap}
+.eq[dir="rtl"]{direction:rtl;text-align:right}
+.limit{margin-top:10px;border-inline-start:4px solid var(--amber);background:rgba(251,191,36,.08);border-radius:10px;padding:9px 13px;font-size:.9rem}
+.btn{cursor:pointer;border:1px solid var(--line);color:var(--txt);background:linear-gradient(90deg,rgba(52,211,153,.24),rgba(56,189,248,.24),rgba(167,139,250,.24));background-size:220% 100%;border-radius:999px;padding:9px 18px;font-weight:800;min-height:44px;position:relative;overflow:hidden;animation:mzflow 5s linear infinite}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.err{display:none;margin-top:12px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.12);border-radius:12px;padding:11px 14px;font-weight:700}
+.err.show{display:block}
+.warnbox{display:none;margin-top:12px;border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);border-radius:12px;padding:11px 14px;font-weight:700}
+.warnbox.show{display:block}
+.tag{display:inline-block;border:1px solid rgba(251,191,36,.6);color:var(--amber);border-radius:999px;padding:1px 10px;font-size:.76rem;font-weight:800;margin-inline-start:8px;vertical-align:middle}
+.tag.ok{border-color:rgba(52,211,153,.6);color:var(--em)}
+#eventLog{max-height:190px;overflow:auto;background:rgba(5,13,28,.65);border:1px solid rgba(56,189,248,.16);border-radius:14px;padding:11px 15px;font-size:.88rem}
+#eventLog div{padding:3px 0;border-bottom:1px dashed rgba(56,189,248,.12)}
+#eventLog time{color:var(--sky);direction:ltr;display:inline-block;margin-inline-end:8px;font-family:ui-monospace,monospace;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
+th,td{border-bottom:1px solid rgba(56,189,248,.15);padding:7px 9px;text-align:start}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
+footer{margin-top:24px;text-align:center;color:var(--mut);padding:18px}
+footer a{color:var(--sky);display:inline-flex;align-items:center;min-height:44px;padding:10px 8px}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;z-index:80;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);box-shadow:0 10px 28px rgba(239,68,68,.5);animation:mzbob 3s ease-in-out infinite}
+@keyframes mzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:16px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:17px}#sabBtn .eye.r{right:17px}
+#sabBtn .pupil{position:absolute;left:3.5px;top:5px;width:6px;height:7px;background:#111827;border-radius:50%;transition:transform .12s}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));z-index:81;background:rgba(8,18,36,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 60px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden}
+#sabPanel.open{display:flex;animation:mzpop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes mzpop{from{transform:translateY(14px) scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.sab-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:linear-gradient(90deg,rgba(239,68,68,.25),rgba(167,139,250,.2));font-weight:900}
+.sab-head button{background:none;border:none;color:var(--txt);font-size:1.3rem;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:13px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:88%;padding:9px 13px;border-radius:15px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(56,189,248,.13);align-self:flex-start;border-end-start-radius:4px}
+.msg.user{background:linear-gradient(90deg,rgba(52,211,153,.3),rgba(56,189,248,.3));align-self:flex-end;border-end-end-radius:4px}
+.quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 13px 10px}
+.quick button{cursor:pointer;border:1px solid var(--line);background:rgba(56,189,248,.1);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:.82rem;min-height:44px}
+.sab-in{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+.sab-in input{flex:1;background:rgba(5,13,28,.9);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 15px;font:inherit;min-height:44px}
+@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{white-space:nowrap}section,nav{backdrop-filter:none;-webkit-backdrop-filter:none}.btn{min-height:44px}.f input{min-height:44px}footer a{display:inline-block;padding:10px 4px}#heroCanvas{height:278px}section{padding:15px}.kpi .kv{font-size:1.2rem}nav{gap:5px;padding:7px 9px}nav .brand{display:none}nav a{font-size:.8rem;padding:8px 10px;min-height:44px;display:inline-flex;align-items:center}#langBtn{min-height:44px;order:-1;flex:none}.fields{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.res{grid-template-columns:1fr}#sabPanel{bottom:92px}}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:100;background:#0b1e3a;color:var(--txt);border:1px solid var(--sky);border-radius:10px;padding:10px 16px;transition:top .2s}
+.skip:focus{top:12px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#sabBtn .sab-label{position:absolute;left:5px;right:5px;bottom:4px;font-size:9.5px;font-weight:900;color:#fff;background:rgba(0,0,0,.62);border-radius:999px;padding:2px 0;text-shadow:0 1px 2px #000;line-height:1.15}
+#sabBtn .eye{top:17px}
+.bar>div.sat{background:linear-gradient(90deg,var(--amber),#f472b6)}
+.bar>div.neg{background:linear-gradient(90deg,#ef4444,#f97316)}
+.f input[dir="ltr"]{text-align:left}
+.offscreen,.offscreen::before,.offscreen *,.offscreen *::before,.offscreen *::after{animation-play-state:paused!important}
+.mod-icon{display:inline-flex;vertical-align:-4px;margin-inline-end:8px;color:var(--sky)}
+.mod-icon svg{width:22px;height:22px}
+.f input[aria-invalid="true"],.f textarea[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px rgba(239,68,68,.35)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}#mzCanvas,#mzGlow{display:none}}
+
+.f select{width:100%;background:rgba(5,13,28,.9);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:9px 11px;font:inherit;min-height:42px}
+.f select:focus{outline:2px solid var(--sky);outline-offset:1px}
+div[id^="extra"]{overflow-x:auto}
+div[id^="extra"] table{min-width:320px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
+@media(max-width:640px){.f select{min-height:44px}.f textarea,.f input,.f select{font-size:16px}}
+
+pre.code{background:rgba(5,13,28,.7);border:1px solid rgba(56,189,248,.18);border-radius:12px;padding:11px 14px;overflow-x:auto;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;white-space:pre-wrap;word-break:break-word}
+.tblwrap{overflow-x:auto}
+.tblwrap table{min-width:340px}
+input[type=file]{color:var(--mut)}
+</style>
+</head>
+<body data-mz-theme="code">
+<noscript><div style="padding:20px;font-family:system-ui">هذا المختبر يحتاج JavaScript للحسابات الحية — فعّله في متصفحك. / This lab needs JavaScript for its live calculations — please enable it in your browser. المطور مرتضى / Developer Mortada</div></noscript>
+<div id="mzScroll"></div><canvas id="mzCanvas" aria-hidden="true"></canvas><div id="mzGlow" aria-hidden="true"></div>
+<a class="skip" href="#dash" data-ar="تخطَّ إلى لوحة التحكم" data-en="Skip to dashboard">تخطَّ إلى لوحة التحكم</a>
+<div class="wrap">
+<nav aria-label="LAB 76">
+<span class="brand">LAB 76 · MURTAZA LABS</span>
+<a href="#dash" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a href="#m1" data-ar="المحلّل المعجمي" data-en="Lexer">المحلّل المعجمي</a>
+<a href="#m2" data-ar="Regex→NFA" data-en="Regex→NFA">Regex→NFA</a>
+<a href="#m3" data-ar="FIRST/FOLLOW" data-en="FIRST/FOLLOW">FIRST/FOLLOW</a>
+<a href="#m4" data-ar="شجرة AST" data-en="AST parser">شجرة AST</a>
+<a href="#m5" data-ar="فحص الأنواع" data-en="Type checking">فحص الأنواع</a>
+<a href="#m6" data-ar="كود ثلاثي" data-en="TAC">كود ثلاثي</a>
+<a href="#m7" data-ar="تحسين" data-en="Optimization">تحسين</a>
+<a href="#m8" data-ar="CFG" data-en="CFG">CFG</a>
+<a href="#m9" data-ar="سجلّات" data-en="Registers">سجلّات</a>
+<a href="#m10" data-ar="CSV" data-en="CSV">CSV</a>
+<a href="#model" data-ar="§ النموذج" data-en="§ Model">§ النموذج</a>
+<button id="langBtn" type="button" lang="en" aria-label="Switch language to English">English</button>
+</nav>
+
+<header class="hero"><div class="hero-in">
+<div class="kick">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 76 · Developer: MURTAZA</div>
+<h1 data-ar="مختبر هندسة تصميم المترجمات ولغات البرمجة" data-en="Compiler Design &amp; Programming Languages Engineering Lab">مختبر هندسة تصميم المترجمات ولغات البرمجة</h1>
+<p data-ar="عشرة أقسام تفاعلية بحسابات حية على مدخلاتك: محلّل معجمي، تحويل تعبير نمطي إلى NFA ببناء Thompson ومحاكاته، FIRST/FOLLOW وجدول LL(1)، محلّل تعبيرات Pratt مع AST وتقييم آمن بلا eval، فحص أنواع وجدول رموز بنطاقات، كود ثلاثي العناوين ورباعيات، تحسين بطيّ الثوابت وحذف الكود الميت، CFG بهيمنة وحيوية، تخصيص سجلّات بتلوين مخطط التداخل (Chaitin)، وتحليل CSV صارم لسجل ترجمة — مع لوحة 14 مؤشراً محسوباً وصابونة AI. النماذج المبسّطة/التعليمية موسومة، والعيّنات الاصطناعية موسومة SYNTHETIC."
+data-en="Ten interactive modules computed live from your inputs: lexer, regex-to-NFA by Thompson construction with simulation, FIRST/FOLLOW and LL(1) table, Pratt expression parser with AST and safe evaluation (no eval), type checking and scoped symbol table, three-address code and quadruples, constant-folding and dead-code optimization, CFG dominators and liveness, register allocation by interference-graph coloring (Chaitin), and strict compile-log CSV analysis — with a 14-KPI dashboard and Sabouna AI. Simplified/educational models are labelled; synthetic samples are labelled SYNTHETIC.">عشرة أقسام تفاعلية بحسابات حية على مدخلاتك: محلّل معجمي، تحويل تعبير نمطي إلى NFA ببناء Thompson ومحاكاته، FIRST/FOLLOW وجدول LL(1)، محلّل تعبيرات Pratt مع AST وتقييم آمن بلا eval، فحص أنواع وجدول رموز بنطاقات، كود ثلاثي العناوين ورباعيات، تحسين بطيّ الثوابت وحذف الكود الميت، CFG بهيمنة وحيوية، تخصيص سجلّات بتلوين مخطط التداخل (Chaitin)، وتحليل CSV صارم لسجل ترجمة — مع لوحة 14 مؤشراً محسوباً وصابونة AI. النماذج المبسّطة/التعليمية موسومة، والعيّنات الاصطناعية موسومة SYNTHETIC.</p>
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="المطور مرتضى / Developer Mortada">المطور مرتضى / Developer Mortada</strong></p>
+<canvas id="heroCanvas" role="img" aria-label="مشهد متحرك: خط أنابيب مترجم من المصدر إلى توليد الكود مع رموز تنساب وشجرة تحليل" data-aria-ar="مشهد متحرك: خط أنابيب مترجم من المصدر إلى توليد الكود مع رموز تنساب وشجرة تحليل" data-aria-en="Animated scene: compiler pipeline from source to code generation with flowing tokens and a parse tree"></canvas>
+</div></header>
+
+<main id="main">
+<section id="dash" tabindex="-1" aria-labelledby="dashTitle">
+<h2 id="dashTitle" data-ar="لوحة التحكم الحية — 14 مؤشراً محسوباً" data-en="Live dashboard — 14 computed KPIs">لوحة التحكم الحية — 14 مؤشراً محسوباً</h2>
+<p class="sub" data-ar="كل مؤشر محسوب مباشرة من مدخلات الأقسام العشرة. عدّل أي مدخل وستتحدث المؤشرات والرسوم فوراً. أخطاء التحقق البنيوية تعرض خطأً صريحاً والمؤشر المتأثر «—» أبداً لا NaN، والتصدير يُمنع مع ذكر السبب. التشخيصات الدلالية المقصودة (أخطاء أنواع، تعارضات LL(1)، انسكاب سجلّات، كتل غير قابلة للوصول) نتائج حقيقية تُعرض كتحذيرات ولا تمنع التصدير. أشرطة المؤشرات مقيّسة لحد أقصى معروض تحت كل مؤشر وتُوسم عند التشبع."
+data-en="Every KPI is computed live from the ten modules' inputs. Edit any input and KPIs and charts update immediately. Structural validation errors show an explicit error, the affected KPI displays — (never NaN), and export is blocked with a reason. Intentional semantic diagnostics (type errors, LL(1) conflicts, register spills, unreachable blocks) are real results shown as warnings and do not block export. KPI bars are scaled to a cap shown under each KPI and marked when saturated.">كل مؤشر محسوب مباشرة من مدخلات الأقسام العشرة. عدّل أي مدخل وستتحدث المؤشرات والرسوم فوراً. أخطاء التحقق البنيوية تعرض خطأً صريحاً والمؤشر المتأثر «—» أبداً لا NaN، والتصدير يُمنع مع ذكر السبب. التشخيصات الدلالية المقصودة نتائج حقيقية تُعرض كتحذيرات ولا تمنع التصدير.</p>
+<div class="kpis" id="kpiGrid"></div>
+<canvas class="chart" id="dashChart" role="img" aria-label="رسم أحجام الأقسام" data-aria-ar="رسم أحجام مخرجات الأقسام العشرة" data-aria-en="Module output size chart"></canvas>
+<div class="err" id="globalErr" role="alert"></div>
+<div class="warnbox" id="globalWarn" role="status"></div>
+<div class="btnrow">
+<button class="btn" id="exportCsv" type="button" data-ar="تصدير النتائج CSV" data-en="Export results CSV">تصدير النتائج CSV</button>
+<button class="btn" id="exportJson" type="button" data-ar="تصدير النتائج JSON" data-en="Export results JSON">تصدير النتائج JSON</button>
+<span class="small" id="exportStatus" role="status"></span>
+</div>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3>
+<div id="eventLog"></div><div id="eventLive" class="sr-only" aria-live="polite"></div>
+</section>
+
+<section id="m1" tabindex="-1" aria-labelledby="m1Title">
+<h2 id="m1Title"><span data-ar="1) المحلّل المعجمي (Lexer)" data-en="1) Lexer">1) المحلّل المعجمي (Lexer)</span><span class="tag" id="srcSynthTag">SYNTHETIC / اصطناعي</span></h2>
+<p class="sub" data-ar="اكتب كوداً مصدرياً وسيُقطَّع فوراً إلى كلمات مفتاحية ومعرّفات وأعداد وسلاسل ومشغّلات وفواصل، مع عدّ التعليقات وتشخيص سلسلة/تعليق غير منتهٍ وحرف غير قانوني. العيّنة الافتراضية اصطناعية موسومة."
+data-en="Type source code and it is tokenized immediately into keywords, identifiers, numbers, strings, operators and punctuation, with comment counting and diagnostics for unterminated string/comment and illegal characters. The default sample is labelled synthetic.">اكتب كوداً مصدرياً وسيُقطَّع فوراً إلى رموز، مع عدّ التعليقات وتشخيص الأخطاء. العيّنة الافتراضية اصطناعية موسومة.</p>
+<div class="fields"><div class="f wide"><label for="srcCode" data-ar="الكود المصدري (حتى 20000 حرف)" data-en="Source code (up to 20,000 chars)">الكود المصدري (حتى 20000 حرف)</label>
+<textarea id="srcCode" rows="9" spellcheck="false">int total = 0;
+float avg = 3.14;
+string name = "Sabouna";
+/* synthetic sample */
+if (total &gt;= 10 &amp;&amp; avg != 0) {
+  total = total + 1; // increment
+}
+return total;</textarea></div></div>
+<div class="err" id="err1" role="alert"></div><div class="warnbox" id="warn1" role="status"></div>
+<div class="res" id="res1"></div><div id="extra1"></div>
+<div class="eq">keywords = {int,float,bool,string,if,else,while,for,return,true,false,void,let,const} · operators longest-match (&gt;=, ==, !=, &amp;&amp;, ||, ++, --, +=, -=, *=, /=, -&gt;) · comments // and /* */ counted, not tokenized</div>
+<div class="limit" data-ar="حدود النموذج (تعليمي): لغة مصغّرة واحدة؛ لا قوالب سلاسل، لا أعداد سداسية/ثنائية، لا معالج قبلي. الحروف غير القانونية تُشخَّص وتُتخطى لاستكمال الجدول."
+data-en="Model limits (educational): one mini-language; no template strings, no hex/binary literals, no preprocessor. Illegal characters are diagnosed and skipped so the table can complete.">حدود النموذج (تعليمي): لغة مصغّرة واحدة؛ لا قوالب سلاسل ولا أعداد سداسية ولا معالج قبلي.</div>
+</section>
+
+<section id="m2" tabindex="-1" aria-labelledby="m2Title">
+<h2 id="m2Title" data-ar="2) تعبير نمطي ← NFA (Thompson) + محاكاة" data-en="2) Regex → NFA (Thompson) + simulation">2) تعبير نمطي ← NFA (Thompson) + محاكاة</h2>
+<p class="sub" data-ar="مجموعة فرعية حقيقية: تسلسل، بديل |، نجمة *، زائد +، اختياري ؟، أقواس، فئات [a-z] و[^...]، نقطة .، وهروب \d \w \s. يُبنى NFA ببناء Thompson ثم يُحاكى بإغلاق ε على سلسلة الاختبار مع أثر المجموعات الجزئية."
+data-en="A real subset: concatenation, alternation |, star *, plus +, optional ?, parentheses, classes [a-z] and [^...], dot ., escapes \d \w \s. An NFA is built by Thompson construction and simulated with ε-closure on the test string, with a subset trace.">مجموعة فرعية حقيقية: تسلسل، |، *، +، ؟، أقواس، فئات، نقطة، هروب. يُبنى NFA ثم يُحاكى بإغلاق ε.</p>
+<div class="fields">
+<div class="f"><label for="regexPat" data-ar="النمط (حتى 200 حرف)" data-en="Pattern (up to 200 chars)">النمط</label><input dir="ltr" id="regexPat" type="text" value="(a|b)*abb" spellcheck="false"></div>
+<div class="f"><label for="regexStr" data-ar="سلسلة الاختبار" data-en="Test string">سلسلة الاختبار</label><input dir="ltr" id="regexStr" type="text" value="ababb" spellcheck="false"></div>
+</div>
+<div class="err" id="err2" role="alert"></div><div class="warnbox" id="warn2" role="status"></div>
+<div class="res" id="res2"></div><div id="extra2"></div>
+<div class="eq">Thompson: literal/class = 2 states · concat = ε-link · a|b = new start/accept + 4 ε · a* = new start/accept + 4 ε · simulate: S₀=ε-closure(start), Sᵢ₊₁=ε-closure(move(Sᵢ,c))</div>
+<div class="limit" data-ar="حدود المجموعة الفرعية (موسومة): لا {m,n} ولا مراسي ^$ ولا مجموعات التقاط/إحالة خلفية ولا نظرة أمامية — تُرفض صراحة. النقطة تطابق أي حرف عدا سطر جديد و\r وU+2028 وU+2029. الهروب يعمل داخل الفئات وخارجها. قاعدة POSIX: ] مباشرة بعد [ أو [^ حرف حرفي، فـ[]a] فئة تحوي ] وa، بينما [] و[^] غير منتهيتين هنا خلافاً لجافاسكربت."
+data-en="Subset limits (labelled): no {m,n}, anchors ^$, capture/backreferences or lookahead — rejected explicitly. Dot matches any character except newline, carriage return, U+2028 and U+2029. Escapes \\d \\D \\w \\W \\s \\S work inside and outside classes. POSIX class rule: ] immediately after [ or [^ is a literal, so []a] is a class containing ] and a, while [] and [^] are unterminated here (unlike JavaScript).">حدود المجموعة الفرعية: لا {m,n} ولا مراسي ولا إحالة خلفية — تُرفض صراحة. النقطة لا تطابق سطراً جديداً ولا \r ولا U+2028/U+2029. الهروب \d \D \w \W \s \S يعمل داخل الفئات وخارجها. قاعدة POSIX: ] مباشرة بعد [ أو [^ حرف حرفي، فـ[]a] فئة تحوي ] وa، بينما [] و[^] غير منتهيتين هنا (خلافاً لجافاسكربت).</div>
+</section>
+
+<section id="m3" tabindex="-1" aria-labelledby="m3Title">
+<h2 id="m3Title" data-ar="3) القواعد: nullable / FIRST / FOLLOW / LL(1)" data-en="3) Grammar: nullable / FIRST / FOLLOW / LL(1)">3) القواعد: nullable / FIRST / FOLLOW / LL(1)</h2>
+<p class="sub" data-ar="سطر لكل غير طرفي: A -&gt; α | β برموز مفصولة بمسافات. ε تُكتب eps أو ε. غير الطرفيات هي الطرف الأيسر؛ رمز يبدأ بحرف كبير وغير معرّف خطأ صريح. تُحسب المجموعات تكرارياً حتى الثبات ويُبنى جدول LL(1) مع كشف التعارضات والعودية اليسرى وغير القابلة للوصول."
+data-en="One line per nonterminal: A -&gt; α | β with space-separated symbols. ε is written eps or ε. Nonterminals are left-hand sides; an undefined capitalized symbol is an explicit error. Sets iterate to a fixed point and the LL(1) table is built with conflict, left-recursion and unreachable detection.">سطر لكل غير طرفي برموز مفصولة بمسافات. ε تُكتب eps. تُحسب المجموعات تكرارياً ويُبنى جدول LL(1).</p>
+<div class="fields"><div class="f wide"><label for="grammar" data-ar="القواعد (حتى 40 إنتاجاً)" data-en="Grammar (up to 40 productions)">القواعد</label>
+<textarea id="grammar" rows="6" spellcheck="false">E -&gt; T E'
+E' -&gt; + T E' | eps
+T -&gt; F T'
+T' -&gt; * F T' | eps
+F -&gt; ( E ) | id</textarea></div></div>
+<div class="err" id="err3" role="alert"></div><div class="warnbox" id="warn3" role="status"></div>
+<div class="res" id="res3"></div><div id="extra3"></div>
+<div class="eq">FIRST(α) · FOLLOW(A): $∈FOLLOW(S); B→αAβ ⇒ FIRST(β)\{ε}⊆FOLLOW(A); B→αA or (β⇒*ε) ⇒ FOLLOW(B)⊆FOLLOW(A) · LL(1): M[A,a] for a∈FIRST(α), and a∈FOLLOW(A) if α⇒*ε</div>
+<div class="limit" data-ar="حدود النموذج (تعليمي): رموز مفصولة بمسافات فقط، لا أفعال دلالية. التعارضات والعودية اليسرى تشخيصات حقيقية لا تمنع عرض المجموعات."
+data-en="Model limits (educational): space-separated symbols only, no semantic actions. Conflicts and left recursion are real diagnostics and do not hide the sets.">حدود النموذج: رموز مفصولة بمسافات فقط، لا أفعال دلالية.</div>
+</section>
+
+<section id="m4" tabindex="-1" aria-labelledby="m4Title">
+<h2 id="m4Title" data-ar="4) محلّل تعبيرات Pratt + AST + تقييم آمن" data-en="4) Pratt expression parser + AST + safe evaluation">4) محلّل تعبيرات Pratt + AST + تقييم آمن</h2>
+<p class="sub" data-ar="أسبقية حقيقية: ^ يمينية الترابط، ثم * / %، ثم + -، سالب أحادي، أقواس، ودالتا sqrt/abs. التقييم بشجرة AST مكتوبة يدوياً — بلا eval إطلاقاً. قسمة على صفر ومتغير مجهول أخطاء صريحة."
+data-en="Real precedence: ^ right-associative, then * / %, then + -, unary minus, parentheses, sqrt/abs functions. Evaluation walks a hand-written AST — never eval. Division by zero and unknown variables are explicit errors.">أسبقية حقيقية وتقييم بشجرة AST — بلا eval إطلاقاً.</p>
+<div class="fields">
+<div class="f"><label for="expr" data-ar="التعبير" data-en="Expression">التعبير</label><input dir="ltr" id="expr" type="text" value="(a + 3) * 4 - b / 2 + 2 ^ 3" spellcheck="false"></div>
+<div class="f"><label for="vars" data-ar="المتغيرات name=value, ..." data-en="Variables name=value, ...">المتغيرات</label><input dir="ltr" id="vars" type="text" value="a=5, b=8" spellcheck="false"></div>
+</div>
+<div class="err" id="err4" role="alert"></div><div class="warnbox" id="warn4" role="status"></div>
+<div class="res" id="res4"></div><div id="extra4"></div>
+<div class="eq">precedence: ^ (right) &gt; unary − &gt; * / % &gt; + − · postfix = post-order traversal · depth = 1+max(child depths), leaf=1</div>
+<div class="limit" data-ar="حدود النموذج (تعليمي): أعداد عشرية ومتغيرات وsqrt/abs فقط؛ لا استدعاءات اعتباطية ولا وصول لخصائص. −2^2 تُفسَّر −(2^2) كما في الرياضيات."
+data-en="Model limits (educational): decimal numbers, variables and sqrt/abs only; no arbitrary calls or property access. −2^2 parses as −(2^2), as in mathematics.">حدود النموذج: أعداد ومتغيرات وsqrt/abs فقط.</div>
+</section>
+
+<section id="m5" tabindex="-1" aria-labelledby="m5Title">
+<h2 id="m5Title"><span data-ar="5) فحص الأنواع وجدول الرموز (نطاقات)" data-en="5) Type checking &amp; symbol table (scopes)">5) فحص الأنواع وجدول الرموز (نطاقات)</span><span class="tag" id="typeSynthTag">SYNTHETIC / اصطناعي</span></h2>
+<p class="sub" data-ar="لغة مصغّرة: تصريحات int/float/bool/string وإسنادات وكتل { } لنطاقات متداخلة (تظليل مسموح، إعادة تصريح بنفس النطاق خطأ). التوسيع الضمني الوحيد int→float؛ التضييق خطأ. العيّنة الافتراضية فيها 3 أخطاء أنواع مقصودة للعرض."
+data-en="Mini-language: int/float/bool/string declarations, assignments and { } blocks for nested scopes (shadowing allowed, same-scope redeclaration is an error). The only implicit widening is int→float; narrowing is an error. The default sample intentionally contains 3 type errors for demonstration.">تصريحات وإسنادات وكتل نطاقات. التوسيع الوحيد int→float. العيّنة فيها 3 أخطاء مقصودة.</p>
+<div class="fields"><div class="f wide"><label for="typeCode" data-ar="الكود (سطر لكل عبارة، ؛ إلزامية)" data-en="Code (one statement per line, ; required)">الكود</label>
+<textarea id="typeCode" rows="10" spellcheck="false">int count = 10;
+float ratio = count / 4;
+bool ok = count &gt; 5;
+string name = "Sabouna";
+{
+  int count = 3;
+  ratio = count;
+}
+ratio = count;
+count = ratio;
+name = count;
+missing = 1;</textarea></div></div>
+<div class="err" id="err5" role="alert"></div><div class="warnbox" id="warn5" role="status"></div>
+<div class="res" id="res5"></div><div id="extra5"></div>
+<div class="eq">assignable(src→dst): src=dst, or src=int ∧ dst=float (widening) · int op int = int (truncating /) · numeric op float = float · comparison → bool · string+string = string</div>
+<div class="limit" data-ar="حدود النموذج (تعليمي مبسّط موسوم): لا دوال ولا مصفوفات ولا كائنات ولا استنتاج أنواع؛ النطاقات كتل معجمية فقط. الكلمات المحجوزة (int/float/bool/string/true/false) لا تكون معرّفات؛ التهيئة الذاتية (int x = x;) خطأ حتى لو وُجد x خارجي؛ تعليقات // و/* */ تُزال قبل الفحص. أخطاء الأنواع تشخيصات لا تمنع التصدير."
+data-en="Model limits (labelled educational simplification): no functions, arrays, objects or type inference; scopes are lexical blocks only. Reserved words (int/float/bool/string/true/false) cannot be identifiers; self-initialization (int x = x;) is an error even if an outer x exists; // and /* */ comments are stripped. Type errors are diagnostics and do not block export.">حدود النموذج: لا دوال ولا مصفوفات ولا استنتاج أنواع. الكلمات المحجوزة لا تكون معرّفات؛ التهيئة الذاتية خطأ حتى مع وجود خارجي؛ تعليقات // و/* */ تُزال.</div>
+</section>
+
+<section id="m6" tabindex="-1" aria-labelledby="m6Title">
+<h2 id="m6Title" data-ar="6) الكود ثلاثي العناوين (TAC) والرباعيات" data-en="6) Three-address code (TAC) &amp; quadruples">6) الكود ثلاثي العناوين (TAC) والرباعيات</h2>
+<p class="sub" data-ar="عبارة إسناد واحدة تُفكَّك بترتيب ما بعد (post-order) إلى مؤقتات t1..tn، كل تعليمة بمشغّل واحد كحد أقصى، مع جدول رباعيات (op, arg1, arg2, result). بلا طيّ ثوابت هنا — ذلك قسم التحسين."
+data-en="One assignment statement is decomposed in post-order into temporaries t1..tn, at most one operator per instruction, with a quadruples table (op, arg1, arg2, result). No constant folding here — that is the optimization module.">عبارة إسناد تُفكَّك إلى مؤقتات، تعليمة بمشغّل واحد، مع جدول رباعيات.</p>
+<div class="fields"><div class="f wide"><label for="tacAssign" data-ar="عبارة الإسناد" data-en="Assignment statement">عبارة الإسناد</label>
+<input dir="ltr" id="tacAssign" type="text" value="result = (a + b) * (c - d) / (e + 2);" spellcheck="false"></div></div>
+<div class="err" id="err6" role="alert"></div><div class="warnbox" id="warn6" role="status"></div>
+<div class="res" id="res6"></div><div id="extra6"></div>
+<div class="eq">gen(node): leaf→name · op(l,r)→ tᵢ = gen(l) op gen(r) · quadruple = (op, arg1, arg2, result); copy = (=, src, —, dst)</div>
+<div class="limit" data-ar="حدود النموذج (تعليمي): عبارة واحدة بلا قفزات/تسميات/مصفوفات؛ sqrt/abs تصبح تعليمة استدعاء مؤقتة واحدة."
+data-en="Model limits (educational): one statement, no jumps/labels/arrays; sqrt/abs become a single temporary call instruction.">حدود النموذج: عبارة واحدة بلا قفزات أو مصفوفات.</div>
+</section>
+
+<section id="m7" tabindex="-1" aria-labelledby="m7Title">
+<h2 id="m7Title" data-ar="7) التحسين: طيّ/نشر ثوابت + حذف كود ميت" data-en="7) Optimization: constant folding/propagation + dead-code elimination">7) التحسين: طيّ/نشر ثوابت + حذف كود ميت</h2>
+<p class="sub" data-ar="سطر لكل إسناد وreturn أخير اختياري. تحويلات حقيقية متكررة حتى الثبات: طيّ ثوابت، نشر ثوابت/نسخ، هويات جبرية (+0، *1، −0، /1)، ثم حذف إسنادات نقية غير حية عند return. قسمة ثابت على صفر لا تُطوى وتُحذَّر."
+data-en="One assignment per line, optional final return. Real transformations iterated to a fixed point: constant folding, constant/copy propagation, algebraic identities (+0, *1, −0, /1), then elimination of pure assignments not live at return. Constant division by zero is not folded and is warned.">تحويلات حقيقية متكررة حتى الثبات: طيّ ونشر وهويات وحذف ميت.</p>
+<div class="fields"><div class="f wide"><label for="optCode" data-ar="تعليمات الإسناد" data-en="Assignment instructions">تعليمات الإسناد</label>
+<textarea id="optCode" rows="10" spellcheck="false">a = 2 + 3
+b = a * 4
+c = b + 0
+d = 10
+e = d * 1
+f = c + e
+g = 99
+h = g + 1
+return f</textarea></div></div>
+<div class="err" id="err7" role="alert"></div><div class="warnbox" id="warn7" role="status"></div>
+<div class="res" id="res7"></div><div id="extra7"></div>
+<div class="eq">reduction% = 100·(before−after)/before · live(return x)={x}; scan backwards: def v live ⇒ uses live, v removed from live; pure def of non-live v ⇒ dead</div>
+<div class="limit" data-ar="حدود النموذج (تعليمي موسوم): يفترض إسنادات نقية بلا آثار جانبية ولا استدعاءات ولا ذاكرة متطايرة؛ بلا return تُعدّ كل التعريفات حية فلا حذف ميت. حذف الكود الميت يزيل فقط الطرف الأيمن الكلي المضمون: الإسناد الذي قد يوقع (‎/ أو % أو ^ فيض أو sqrt سالب أو قراءة متغير حر/غير معرّف) يبقى حياً ولا يُحذف. هويات مثل x*0 لا تُطبَّق (NaN/لانهاية)."
+data-en="Model limits (labelled educational): assumes pure assignments with no side effects, calls or volatile memory; without return every definition is live so nothing is eliminated. Dead-code elimination only removes provably total right-hand sides: assignments whose RHS may trap (/, %, ^ overflow, sqrt of a negative, or reading a free/undefined variable) are kept live. Identities like x*0 are not applied (NaN/infinity).">حدود النموذج: إسنادات نقية بلا آثار جانبية؛ بلا return لا حذف ميت. الحذف الميت للطرف الأيمن الكلي المضمون فقط: ما قد يوقع (قسمة/باقٍ/أسّ/جذر سالب/متغير حر) يبقى حياً.</div>
+</section>
+
+<section id="m8" tabindex="-1" aria-labelledby="m8Title">
+<h2 id="m8Title"><span data-ar="8) مخطط تدفق التحكم CFG: هيمنة وحيوية" data-en="8) Control-flow graph: dominators &amp; liveness">8) مخطط تدفق التحكم CFG: هيمنة وحيوية</span><span class="tag" id="cfgSynthTag">SYNTHETIC / اصطناعي</span></h2>
+<p class="sub" data-ar="سطر لكل كتلة: B1: B2, B3 (الخلفاء). وسطر تعريف/استخدام لكل كتلة. تُحسب القابلية للوصول والمهيمنات تكرارياً والمهيمن الفوري والحيوية الداخلة/الخارجة تكرارياً. الرسم الافتراضي اصطناعي موسوم وفيه كتلة غير قابلة للوصول مقصودة."
+data-en="One line per block: B1: B2, B3 (successors), plus a def/use line per block. Reachability, iterative dominators, immediate dominators and iterative live-in/live-out are computed. The default graph is labelled synthetic and intentionally contains one unreachable block.">سطر لكل كتلة وخلفائها، وسطر تعريف/استخدام. الرسم الافتراضي اصطناعي وفيه كتلة غير قابلة للوصول.</p>
+<div class="fields">
+<div class="f"><label for="cfgEntry" data-ar="كتلة الدخول" data-en="Entry block">كتلة الدخول</label><input dir="ltr" id="cfgEntry" type="text" value="B1" spellcheck="false"></div>
+<div class="f wide"><label for="cfgEdges" data-ar="الكتل والخلفاء" data-en="Blocks &amp; successors">الكتل والخلفاء</label>
+<textarea id="cfgEdges" rows="8" spellcheck="false">B1: B2
+B2: B3, B4
+B3: B5
+B4: B5
+B5: B2, B6
+B6:
+B7: B6</textarea></div>
+<div class="f wide"><label for="cfgDefUse" data-ar="تعريف/استخدام: B1 def=a,b use=-" data-en="Def/use: B1 def=a,b use=-">تعريف/استخدام</label>
+<textarea id="cfgDefUse" rows="8" spellcheck="false">B1 def=a,b use=-
+B2 def=c use=a,b
+B3 def=d use=c
+B4 def=d use=a
+B5 def=a use=d,c
+B6 def=- use=a,d
+B7 def=z use=-</textarea></div>
+</div>
+<div class="err" id="err8" role="alert"></div><div class="warnbox" id="warn8" role="status"></div>
+<div class="res" id="res8"></div><div id="extra8"></div>
+<div class="eq">Dom(entry)={entry}; Dom(n)={n}∪⋂Dom(p) over reachable preds p · LiveOut(n)=⋃LiveIn(s); LiveIn(n)=use(n)∪(LiveOut(n)\def(n))</div>
+<div class="limit" data-ar="حدود النموذج (تعليمي): هيمنة/حيوية على مستوى الكتلة لا التعليمة؛ المهيمن الفوري هو المهيمن الصارم الأكبر مجموعة. الكتل غير القابلة للوصول تُستبعد من الهيمنة وتُدرج صراحة."
+data-en="Model limits (educational): block-level, not instruction-level, dominators/liveness; idom is the strict dominator with the largest Dom set. Unreachable blocks are excluded from dominators and listed explicitly.">حدود النموذج: على مستوى الكتلة؛ غير القابلة للوصول تُدرج صراحة.</div>
+</section>
+
+<section id="m9" tabindex="-1" aria-labelledby="m9Title">
+<h2 id="m9Title" data-ar="9) تخصيص السجلّات: تلوين مخطط التداخل (Chaitin)" data-en="9) Register allocation: interference-graph coloring (Chaitin)">9) تخصيص السجلّات: تلوين مخطط التداخل (Chaitin)</h2>
+<p class="sub" data-ar="سطر لكل مدى حياة: a: 1-10 (شامل الطرفين؛ التداخل عند تقاطع المدىين). تبسيط/اختيار Chaitin بـK سجلّاً، انسكاب عند الفشل، وأكبر زمرة دقيقة (n≤24) كحد أدنى لوني. الافتراضي فيه زمرة 4 مع K=3 فينسكب واحد مقصوداً."
+data-en="One live range per line: a: 1-10 (inclusive endpoints; interference when ranges intersect). Chaitin simplify/select with K registers, spilling on failure, and an exact maximum clique (n≤24) as a chromatic lower bound. The default has a 4-clique with K=3, so exactly one spill is intentional.">سطر لكل مدى حياة. تبسيط/اختيار Chaitin، انسكاب عند الفشل، أكبر زمرة دقيقة كحد أدنى.</p>
+<div class="fields">
+<div class="f"><label for="regK" data-ar="عدد السجلّات K (1–16)" data-en="Registers K (1–16)">عدد السجلّات K</label><input dir="ltr" id="regK" type="number" value="3" min="1" max="16" step="1"></div>
+<div class="f wide"><label for="ranges" data-ar="مديات الحياة (حتى 40)" data-en="Live ranges (up to 40)">مديات الحياة</label>
+<textarea id="ranges" rows="9" spellcheck="false">a: 1-10
+b: 2-9
+c: 3-8
+d: 4-7
+e: 11-14
+f: 12-15
+g: 16-18
+h: 17-20</textarea></div>
+</div>
+<div class="err" id="err9" role="alert"></div><div class="warnbox" id="warn9" role="status"></div>
+<div class="res" id="res9"></div><div id="extra9"></div>
+<div class="eq">interfere(u,v) ⇔ intervals intersect (inclusive) · simplify: remove degree&lt;K; else spill max-degree · select: lowest color not used by colored neighbors · χ ≥ ω(G)</div>
+<div class="limit" data-ar="حدود النموذج (تعليمي موسوم): مديات فاصلة واحدة لكل متغير، طرفا المدى منتهيان ولا يتجاوزان 1000000، بلا تقسيم مدى ولا اندماج نسخ ولا تفضيلات؛ أكبر زمرة دقيقة حتى 24 عقدة ثم حد أدنى جشع موسوم. علامة * في ترتيب التبسيط تعني مرشح انسكاب (spill candidate)."
+data-en="Model limits (labelled educational): one interval per variable, endpoints finite and at most 1,000,000, no live-range splitting, coalescing or preferences; exact max clique up to 24 nodes, then a labelled greedy lower bound. In the simplify order, * marks a spill candidate.">حدود النموذج: فاصلة واحدة لكل متغير، الطرفان ≤1000000؛ زمرة دقيقة حتى 24 عقدة ثم حد جشع موسوم. * في ترتيب التبسيط = مرشح انسكاب.</div>
+</section>
+
+<section id="m10" tabindex="-1" aria-labelledby="m10Title">
+<h2 id="m10Title"><span data-ar="10) تحليل CSV صارم لسجل الترجمة" data-en="10) Strict compile-log CSV analysis">10) تحليل CSV صارم لسجل الترجمة</span><span class="tag" id="csvSynthTag">SYNTHETIC / اصطناعي</span></h2>
+<p class="sub" data-ar="الترويسة الدقيقة إلزامية، بلا تطبيع صامت: مسافات حول الحقول أو أعداد بصيغة خاطئة أو طابع زمني مكرر = رفض الصف مع السبب. سقف 500 صف. إحصاءات زمن الترجمة وانحدار compile_ms مقابل tokens. الصق CSV أو ارفع ملفاً أو استعد العيّنة الاصطناعية."
+data-en="The exact header is mandatory, with no silent normalization: spaces around fields, malformed numbers or a duplicate timestamp reject the row with a reason. Cap 500 rows. Compile-time statistics and regression of compile_ms vs tokens. Paste CSV, upload a file, or restore the synthetic sample.">ترويسة دقيقة إلزامية بلا تطبيع صامت، سقف 500 صف، إحصاءات وانحدار.</p>
+<div class="fields">
+<div class="f wide"><label for="csvText" data-ar="نص CSV" data-en="CSV text">نص CSV</label>
+<textarea id="csvText" rows="10" spellcheck="false"></textarea></div>
+<div class="f"><label for="csvFile" data-ar="رفع ملف CSV" data-en="Upload CSV file">رفع ملف CSV</label><input id="csvFile" type="file" accept=".csv,text/csv,text/plain"></div>
+</div>
+<div class="btnrow"><button class="btn" id="csvRestore" type="button" data-ar="استعادة العيّنة الاصطناعية" data-en="Restore synthetic sample">استعادة العيّنة الاصطناعية</button>
+<span class="small" id="csvStatus" role="status"></span></div>
+<div class="err" id="err10" role="alert"></div><div class="warnbox" id="warn10" role="status"></div>
+<div class="res" id="res10"></div>
+<canvas class="chart" id="chart10" role="img" aria-label="رسم زمن الترجمة مقابل الرموز" data-aria-ar="رسم انتشار زمن الترجمة مقابل عدد الرموز مع خط الانحدار" data-aria-en="Scatter of compile time vs tokens with regression line"></canvas>
+<div id="extra10"></div>
+<div class="eq">header = timestamp,tokens,compile_ms,errors,warnings · percentile nearest-rank: rank=⌈p/100·n⌉ · slope = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², R² = r²</div>
+<div class="limit" data-ar="حدود النموذج: الانحدار وصفي لبياناتك فقط ولا يثبت سببية؛ العيّنة الافتراضية اصطناعية موسومة وليست قياس مترجم حقيقي. السقوف لكل صف: tokens حتى 10000000، compile_ms حتى 10000000، errors/warnings حتى 1000000. إزاحة UTC ضمن ±14:00 ودقائق الإزاحة أقل من 60؛ كشف التكرار يطبّع Z والإزاحات إلى لحظة واحدة، والطابع بلا إزاحة يُعامل كـUTC."
+data-en="Model limits: regression is descriptive of your data only and proves no causality; the default sample is labelled synthetic, not a real compiler measurement. Caps: tokens ≤10,000,000, compile_ms ≤10,000,000, errors/warnings ≤1,000,000 per row. UTC offsets must be within ±14:00 with minutes <60; duplicate detection normalizes Z/offsets to an instant, and a timestamp with no offset is treated as UTC.">حدود النموذج: الانحدار وصفي فقط؛ العيّنة اصطناعية موسومة. سقوف: tokens ≤10000000 وcompile_ms ≤10000000 وerrors/warnings ≤1000000. إزاحة UTC ضمن ±14:00 ودقائقها <60؛ التكرار يُكشف بعد تطبيع اللحظة، وبلا إزاحة يُعامل كـUTC.</div>
+</section>
+
+<section id="model" tabindex="-1" aria-labelledby="modelTitle">
+<h2 id="modelTitle" data-ar="§ المعادلات والمراجع وحدود النموذج" data-en="§ Equations, references &amp; model limits">§ المعادلات والمراجع وحدود النموذج</h2>
+<div id="modelBody"></div>
+</section>
+</main>
+
+<footer>
+<div><strong>المطور مرتضى / Developer Mortada</strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 76</div>
+<div data-ar="التواصل:" data-en="Contact:">التواصل:</div>
+<a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+<a href="tel:+17633422732">+17633422732</a> ·
+<a href="tel:+447576061496">+447576061496</a>
+<div class="small"><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> ·
+<a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a></div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="افتح صابونة AI" aria-expanded="false" aria-controls="sabPanel" data-aria-ar="افتح صابونة AI" data-aria-en="Open Sabouna AI">
+<span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span><span class="sab-label" data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span>
+</button>
+<div id="sabPanel" role="dialog" aria-modal="true" aria-label="صابونة AI" data-aria-ar="صابونة AI" data-aria-en="Sabouna AI">
+<div class="sab-head"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button id="sabClose" type="button" aria-label="أغلق صابونة AI" data-aria-ar="أغلق صابونة AI" data-aria-en="Close Sabouna AI">×</button></div>
+<div id="sabMsgs" role="log" aria-live="polite"></div>
+<div class="quick" id="sabQuick"></div>
+<div class="sab-in">
+<input id="sabInput" type="text" dir="auto" autocomplete="off" maxlength="500">
+<button class="btn" id="sabSend" type="button" data-ar="إرسال" data-en="Send">إرسال</button>
+</div>
+</div>
+<script>
+"use strict";
+/*PURE-START*/
+/* LAB 76 pure logic: no DOM. computeAll(values) -> modules, errors, warnings, kpis.
+   KPI order: 1 lexer tokens, 2 NFA states, 3 NFA transitions,
+   4 LL(1) conflicts, 5 AST nodes, 6 expression value, 7 type errors,
+   8 TAC instructions, 9 optimization reduction %, 10 CFG dominator pairs,
+   11 register spills, 12 max clique (chromatic lower bound),
+   13 CSV compile p95 ms, 14 CSV regression slope ms/token. */
+var CSV_HEADER="timestamp,tokens,compile_ms,errors,warnings";
+var SYNTHETIC_CSV=CSV_HEADER+"\n"+[
+"2026-12-31T06:00:00,120,4.2,0,1","2026-12-31T07:00:00,180,5.1,0,0",
+"2026-12-31T08:00:00,240,6.8,1,1","2026-12-31T09:00:00,320,8.4,0,2",
+"2026-12-31T10:00:00,410,10.2,0,1","2026-12-31T11:00:00,520,12.9,2,2",
+"2026-12-31T12:00:00,640,15.1,0,1","2026-12-31T13:00:00,780,18.6,1,3",
+"2026-12-31T14:00:00,920,21.4,0,2","2026-12-31T15:00:00,1100,25.8,3,2",
+"2026-12-31T16:00:00,1280,29.5,0,1","2026-12-31T17:00:00,1450,33.2,1,2",
+"2026-12-31T18:00:00,1620,38.9,2,3","2026-12-31T19:00:00,1800,42.6,0,2",
+"2026-12-31T20:00:00,2050,49.3,4,4","2026-12-31T21:00:00,2300,55.7,1,3"
+].join("\n")+"\n";
+var DEFAULTS={"srcCode": "int total = 0;\nfloat avg = 3.14;\nstring name = \"Sabouna\";\n/* synthetic sample */\nif (total >= 10 && avg != 0) {\n  total = total + 1; // increment\n}\nreturn total;", "typeCode": "int count = 10;\nfloat ratio = count / 4;\nbool ok = count > 5;\nstring name = \"Sabouna\";\n{\n  int count = 3;\n  ratio = count;\n}\nratio = count;\ncount = ratio;\nname = count;\nmissing = 1;", "cfgEntry": "B1", "cfgEdges": "B1: B2\nB2: B3, B4\nB3: B5\nB4: B5\nB5: B2, B6\nB6:\nB7: B6", "cfgDefUse": "B1 def=a,b use=-\nB2 def=c use=a,b\nB3 def=d use=c\nB4 def=d use=a\nB5 def=a use=d,c\nB6 def=- use=a,d\nB7 def=z use=-"};
+function msg(ar,en){return {ar:ar,en:en};}
+function nullObj(){return Object.create(null);}
+function isFin(x){return typeof x==="number"&&isFinite(x);}
+function uniq(a){var seen=new Set(),o=[];a.forEach(function(x){if(!seen.has(x)){seen.add(x);o.push(x);}});return o;}
+
+/* ---------- 1 Lexer ---------- */
+var KEYWORDS=Object.assign(Object.create(null),{int:1,float:1,bool:1,string:1,if:1,else:1,while:1,for:1,return:1,true:1,false:1,void:1,let:1,const:1});
+function lexSource(src){
+ var out={tokens:[],comments:0,diagnostics:[],counts:{keyword:0,identifier:0,number:0,string:0,operator:0,punctuation:0},error:null};
+ if(typeof src!=="string"||src.length>20000){out.error=msg("الكود المصدري يتجاوز 20000 حرف.","Source code exceeds 20,000 characters.");return out;}
+ var i=0,line=1,col=1;
+ function adv(n){for(var k=0;k<n;k++){if(src[i]==="\n"){line++;col=1;}else col++;i++;}}
+ var multi=[">=","<=","==","!=","&&","||","++","--","+=","-=","*=","/=","->"];
+ while(i<src.length){
+  var c=src[i],sl=line,sc=col;
+  if(c===" "||c==="\t"||c==="\r"||c==="\n"){adv(1);continue;}
+  if(c==="/"&&src[i+1]==="/"){out.comments++;while(i<src.length&&src[i]!=="\n")adv(1);continue;}
+  if(c==="/"&&src[i+1]==="*"){out.comments++;adv(2);var closed=false;
+   while(i<src.length){if(src[i]==="*"&&src[i+1]==="/"){adv(2);closed=true;break;}adv(1);}
+   if(!closed)out.diagnostics.push({line:sl,ar:"تعليق كتلة غير منتهٍ يبدأ في السطر "+sl,en:"Unterminated block comment starting at line "+sl});
+   continue;}
+  if(/[A-Za-z_]/.test(c)){var s=i;while(i<src.length&&/[A-Za-z0-9_]/.test(src[i]))adv(1);
+   var w=src.slice(s,i),ty=KEYWORDS[w]?"keyword":"identifier";
+   out.tokens.push({type:ty,lexeme:w,line:sl,col:sc});out.counts[ty]++;continue;}
+  if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]||""))){var s2=i,dot=false;
+   while(i<src.length&&/[0-9]/.test(src[i]))adv(1);
+   if(src[i]==="."){dot=true;adv(1);while(i<src.length&&/[0-9]/.test(src[i]))adv(1);}
+   if(src[i]==="e"||src[i]==="E"){var j=i+1;if(src[j]==="+"||src[j]==="-")j++;
+    if(/[0-9]/.test(src[j]||"")){while(i<j)adv(1);while(i<src.length&&/[0-9]/.test(src[i]))adv(1);}}
+   var num=src.slice(s2,i);
+   if(i<src.length&&/[A-Za-z_]/.test(src[i])){out.diagnostics.push({line:sl,ar:"عدد ملتصق بحرف في السطر "+sl+" قرب «"+num+"»",en:"Number glued to a letter at line "+sl+" near '"+num+"'"});
+    while(i<src.length&&/[A-Za-z0-9_]/.test(src[i]))adv(1);continue;}
+   out.tokens.push({type:"number",lexeme:num,line:sl,col:sc,float:dot||/[eE]/.test(num)});out.counts.number++;continue;}
+  if(c==='"'||c==="'"){var q=c;adv(1);var buf="",ok=false;
+   while(i<src.length){var ch=src[i];
+    if(ch==="\\"){buf+=src.slice(i,i+2);adv(2);continue;}
+    if(ch===q){adv(1);ok=true;break;}
+    if(ch==="\n")break;
+    buf+=ch;adv(1);}
+   if(!ok)out.diagnostics.push({line:sl,ar:"سلسلة غير منتهية تبدأ في السطر "+sl,en:"Unterminated string starting at line "+sl});
+   else{out.tokens.push({type:"string",lexeme:q+buf+q,line:sl,col:sc});out.counts.string++;}
+   continue;}
+  var matched=null;
+  for(var m=0;m<multi.length;m++){if(src.substr(i,2)===multi[m]){matched=multi[m];break;}}
+  if(matched){out.tokens.push({type:"operator",lexeme:matched,line:sl,col:sc});out.counts.operator++;adv(2);continue;}
+  if("+-*/%<>=!&|^~".indexOf(c)>=0){out.tokens.push({type:"operator",lexeme:c,line:sl,col:sc});out.counts.operator++;adv(1);continue;}
+  if("(){}[];,.:?".indexOf(c)>=0){out.tokens.push({type:"punctuation",lexeme:c,line:sl,col:sc});out.counts.punctuation++;adv(1);continue;}
+  out.diagnostics.push({line:sl,ar:"حرف غير قانوني «"+c+"» في السطر "+sl+" العمود "+sc,en:"Illegal character '"+c+"' at line "+sl+" col "+sc});
+  adv(1);
+ }
+ out.total=out.tokens.length;
+ out.lines=src.length?src.split("\n").length:0;
+ out.uniqueIdentifiers=uniq(out.tokens.filter(function(t){return t.type==="identifier";}).map(function(t){return t.lexeme;})).length;
+ return out;
+}
+
+/* ---------- 2 Regex -> NFA (Thompson) ---------- */
+function regexToNfa(pat,test){
+ var out={error:null,states:0,transitions:[],epsilon:0,accept:false,trace:[],subsets:0};
+ if(typeof pat!=="string"||pat.length>200){out.error=msg("النمط يتجاوز 200 حرف.","Pattern exceeds 200 characters.");return out;}
+ if(typeof test!=="string"||test.length>500){out.error=msg("سلسلة الاختبار تتجاوز 500 حرف.","Test string exceeds 500 characters.");return out;}
+ var pos=0,nStates=0,trans=[];
+ function newState(){return nStates++;}
+ function addTr(f,t,pred,label){trans.push({from:f,to:t,pred:pred||null,label:label||"ε"});}
+ function fragChar(pred,label){var s=newState(),a=newState();addTr(s,a,pred,label);return {s:s,a:a};}
+ function fragEps(){var s=newState(),a=newState();addTr(s,a,null,"ε");return {s:s,a:a};}
+ function peek(){return pat[pos];}
+ function parseAlt(){
+  var left=parseConcat();
+  while(peek()==="|"){pos++;var right=parseConcat();
+   var s=newState(),a=newState();
+   addTr(s,left.s);addTr(s,right.s);addTr(left.a,a);addTr(right.a,a);
+   left={s:s,a:a};}
+  return left;
+ }
+ function parseConcat(){
+  var parts=[];
+  while(pos<pat.length&&peek()!==")"&&peek()!=="|")parts.push(parseRepeat());
+  if(!parts.length)return fragEps();
+  for(var i=0;i+1<parts.length;i++)addTr(parts[i].a,parts[i+1].s);
+  return {s:parts[0].s,a:parts[parts.length-1].a};
+ }
+ function parseRepeat(){
+  var f=parseAtom(),q=peek();
+  if(q==="*"||q==="+"||q==="?"){pos++;
+   var s=newState(),a=newState();
+   if(q==="*"){addTr(s,f.s);addTr(s,a);addTr(f.a,f.s);addTr(f.a,a);}
+   else if(q==="+"){addTr(s,f.s);addTr(f.a,f.s);addTr(f.a,a);}
+   else{addTr(s,f.s);addTr(s,a);addTr(f.a,a);}
+   f={s:s,a:a};
+   if(peek()==="*"||peek()==="+"||peek()==="?")throw msg("مكرّر مزدوج غير مدعوم عند الموضع "+(pos+1)+".","Double quantifier not supported at position "+(pos+1)+".");
+  }
+  return f;
+ }
+ function escPred(e){
+  if("dDwWsS".indexOf(e)>=0)return {pred:{kind:"esc",type:e},label:"\\"+e};
+  if(/[A-Za-z0-9]/.test(e))throw msg("هروب غير مدعوم \\"+e+" (المدعوم \\d \\w \\s ونظائرها الكبيرة).","Unsupported escape \\"+e+" (supported: \\d \\w \\s and capitals).");
+  return {pred:{kind:"char",ch:e},label:"\\"+e};
+ }
+ function parseClass(){
+  var start=pos;pos++;var neg=false;
+  if(peek()==="^"){neg=true;pos++;}
+  var ranges=[],chars=[],first=true;
+  function classChar(){
+   if(pos>=pat.length)throw msg("فئة أحرف غير منتهية (ملاحظة: ] مباشرة بعد [ أو [^ حرف حرفي بأسلوب POSIX، لذا [] و[^] غير منتهيتين هنا؛ اكتب \\] لفئة تحتوي ]).","Unterminated character class (note: ] immediately after [ or [^ is a literal POSIX-style, so [] and [^] are unterminated here; write \\] for a class containing ]).");
+   var ch=pat[pos++];
+   if(ch==="\\"){if(pos>=pat.length)throw msg("هروب ناقص في فئة.","Incomplete escape in class.");
+    var e=pat[pos++];
+    if("dDwWsS".indexOf(e)>=0)return {esc:e};
+    if(/[A-Za-z0-9]/.test(e))throw msg("هروب غير مدعوم \\"+e+" في فئة.","Unsupported escape \\"+e+" in class.");
+    return {ch:e};}
+   return {ch:ch};
+  }
+  while(pos<pat.length&&(peek()!=="]"||first)){
+   first=false;
+   var lo=classChar();
+   if(lo.esc){ranges.push({esc:lo.esc});continue;}
+   if(peek()==="-"&&pat[pos+1]!=="]"&&pos+1<pat.length){pos++;var hi=classChar();
+    if(hi.esc)throw msg("نهاية مدى فئة لا تكون هروباً.","Class range end cannot be an escape.");
+    if(lo.ch.charCodeAt(0)>hi.ch.charCodeAt(0))throw msg("مدى فئة معكوس "+lo.ch+"-"+hi.ch+".","Reversed class range "+lo.ch+"-"+hi.ch+".");
+    ranges.push({lo:lo.ch,hi:hi.ch});}
+   else chars.push(lo.ch);
+  }
+  if(peek()!=="]")throw msg("فئة أحرف غير منتهية (ملاحظة: ] مباشرة بعد [ أو [^ حرف حرفي بأسلوب POSIX، لذا [] و[^] غير منتهيتين هنا؛ اكتب \\] لفئة تحتوي ]).","Unterminated character class (note: ] immediately after [ or [^ is a literal POSIX-style, so [] and [^] are unterminated here; write \\] for a class containing ]).");
+  pos++;
+  if(!ranges.length&&!chars.length)throw msg("فئة أحرف فارغة.","Empty character class.");
+  return fragChar({kind:"class",neg:neg,ranges:ranges,chars:chars},pat.slice(start,pos));
+ }
+ function parseAtom(){
+  if(pos>=pat.length)throw msg("نهاية نمط غير متوقعة.","Unexpected end of pattern.");
+  var c=pat[pos];
+  if(c==="("){pos++;var f=parseAlt();
+   if(peek()!==")")throw msg("قوس إغلاق مفقود في النمط.","Missing closing parenthesis in pattern.");
+   pos++;return f;}
+  if(c==="[")return parseClass();
+  if(c==="*"||c==="+"||c==="?")throw msg("مكرّر بلا عنصر قبله عند الموضع "+(pos+1)+".","Quantifier with nothing before it at position "+(pos+1)+".");
+  if(c==="{"||c==="}"||c==="^"||c==="$")throw msg("«"+c+"» خارج المجموعة الفرعية المدعومة (لا {m,n} ولا مراسي).","'"+c+"' is outside the supported subset (no {m,n} or anchors).");
+  if(c==="."){pos++;return fragChar({kind:"dot"},".");}
+  if(c==="\\"){pos++;if(pos>=pat.length)throw msg("هروب ناقص في نهاية النمط.","Incomplete escape at end of pattern.");
+   var ep=escPred(pat[pos++]);return fragChar(ep.pred,ep.label);}
+  pos++;return fragChar({kind:"char",ch:c},c);
+ }
+ var frag;
+ try{frag=parseAlt();
+  if(pos<pat.length)throw msg("حرف غير متوقع «"+pat[pos]+"» عند الموضع "+(pos+1)+" في النمط.","Unexpected character '"+pat[pos]+"' at position "+(pos+1)+" in pattern.");
+ }catch(e){out.error=(e&&e.ar)?e:msg("نمط غير صالح.","Invalid pattern.");return out;}
+ out.states=nStates;out.transitions=trans;
+ out.epsilon=trans.filter(function(t){return !t.pred;}).length;
+ out.start=frag.s;out.acceptState=frag.a;
+ function predMatch(p,ch){
+  if(p.kind==="char")return ch===p.ch;
+  if(p.kind==="dot")return ch!=="\n"&&ch!=="\r"&&ch!=="\u2028"&&ch!=="\u2029";
+  if(p.kind==="esc"){
+   var d=/[0-9]/.test(ch),w=/[A-Za-z0-9_]/.test(ch),s=/\s/.test(ch);
+   return p.type==="d"?d:p.type==="D"?!d:p.type==="w"?w:p.type==="W"?!w:p.type==="s"?s:!s;}
+  if(p.kind==="class"){
+   var inside=p.chars.indexOf(ch)>=0;
+   p.ranges.forEach(function(r){
+    if(r.esc){if(predMatch({kind:"esc",type:r.esc},ch))inside=true;}
+    else if(ch>=r.lo&&ch<=r.hi)inside=true;});
+   return p.neg?!inside:inside;}
+  return false;
+ }
+ function closure(set){
+  var stack=set.slice(),seen=nullObj();set.forEach(function(s){seen[s]=1;});
+  while(stack.length){var cur=stack.pop();
+   trans.forEach(function(t){if(t.from===cur&&!t.pred&&!seen[t.to]){seen[t.to]=1;stack.push(t.to);}});}
+  return Object.keys(seen).map(Number).sort(function(a,b){return a-b;});
+ }
+ var cur=closure([frag.s]),seenSubsets=nullObj();
+ out.trace.push({step:0,ch:"",states:cur.slice()});seenSubsets[cur.join(",")]=1;
+ for(var i=0;i<test.length;i++){
+  var nxt=[];
+  trans.forEach(function(t){if(t.pred&&cur.indexOf(t.from)>=0&&predMatch(t.pred,test[i]))nxt.push(t.to);});
+  cur=closure(uniq(nxt));
+  out.trace.push({step:i+1,ch:test[i],states:cur.slice()});
+  seenSubsets[cur.join(",")]=1;
+  if(!cur.length)break;
+ }
+ out.accept=cur.indexOf(frag.a)>=0;
+ out.consumed=out.trace.length-1;
+ out.subsets=Object.keys(seenSubsets).length;
+ return out;
+}
+
+/* ---------- 3 Grammar FIRST/FOLLOW/LL(1) ---------- */
+function analyzeGrammar(text){
+ var out={error:null,productions:[],nonterminals:[],terminals:[],nullable:nullObj(),first:nullObj(),follow:nullObj(),
+  table:nullObj(),conflicts:[],leftRecursive:[],unreachable:[],warnings:[]};
+ if(typeof text!=="string"||text.length>10000){out.error=msg("نص القواعد طويل جداً.","Grammar text too long.");return out;}
+ var lines=text.split("\n").map(function(s){return s.trim();}).filter(Boolean);
+ if(!lines.length){out.error=msg("القواعد فارغة.","Grammar is empty.");return out;}
+ var ntSet=nullObj(),termOrder=[];
+ lines.forEach(function(line,li){
+  var m=line.match(/^([A-Za-z_][A-Za-z0-9_']*)\s*->\s*(.+)$/);
+  if(!m){out.error=msg("سطر قواعد غير صالح "+(li+1)+": «"+line+"» (الصيغة A -> α | β).","Invalid grammar line "+(li+1)+": '"+line+"' (form A -> α | β).");return;}
+  var lhs=m[1];
+  if(lhs==="eps"||lhs==="ε") {out.error=msg("eps/ε محجوزة لفراغ ε ولا تكون غير طرفي في الطرف الأيسر (سطر "+(li+1)+").","eps/ε is reserved for the empty string and cannot be a left-hand nonterminal (line "+(li+1)+").");return;}
+  if(!ntSet[lhs]){ntSet[lhs]=1;out.nonterminals.push(lhs);}
+  m[2].split("|").forEach(function(alt){
+   var syms=alt.trim().split(/\s+/).filter(Boolean);
+   if(!syms.length){out.error=msg("بديل فارغ في السطر "+(li+1)+" — اكتب eps لفراغ ε.","Empty alternative on line "+(li+1)+" — write eps for ε.");return;}
+   if(syms.indexOf("$")>=0){out.error=msg("$ محجوزة لعلامة نهاية الإدخال ولا تُستخدم رمزاً في القواعد (سطر "+(li+1)+").","$ is reserved as the end-of-input marker and cannot be used as a grammar symbol (line "+(li+1)+").");return;}
+   var isEps=syms.length===1&&(syms[0]==="eps"||syms[0]==="ε");
+   if(!isEps&&syms.some(function(s){return s==="eps"||s==="ε";})){
+    out.error=msg("eps لا تُخلط برموز أخرى (سطر "+(li+1)+").","eps cannot be mixed with other symbols (line "+(li+1)+").");return;}
+   out.productions.push({id:out.productions.length+1,lhs:lhs,rhs:isEps?[]:syms});
+  });
+ });
+ if(out.error)return out;
+ if(out.productions.length>40){out.error=msg("أكثر من 40 إنتاجاً.","More than 40 productions.");return out;}
+ var undefinedNT=[];
+ out.productions.forEach(function(p){p.rhs.forEach(function(s){
+  if(ntSet[s])return;
+  if(/^[A-Z]/.test(s)){if(undefinedNT.indexOf(s)<0)undefinedNT.push(s);}
+  else if(termOrder.indexOf(s)<0)termOrder.push(s);
+ });});
+ if(undefinedNT.length){out.error=msg("غير طرفيات غير معرّفة: "+undefinedNT.join(", ")+" — عرّفها بسطر أو اكتبها طرفيات صغيرة.","Undefined nonterminals: "+undefinedNT.join(", ")+" — define them or write them as lowercase terminals.");return out;}
+ out.terminals=termOrder;out.start=out.nonterminals[0];
+ var seenProd=nullObj();
+ out.productions.forEach(function(p){var k=p.lhs+"->"+p.rhs.join(" ");
+  if(seenProd[k])out.warnings.push(msg("إنتاج مكرر: "+p.lhs+" -> "+(p.rhs.join(" ")||"eps"),"Duplicate production: "+p.lhs+" -> "+(p.rhs.join(" ")||"eps")));
+  seenProd[k]=1;});
+ out.nonterminals.forEach(function(a){out.nullable[a]=false;out.first[a]=[];out.follow[a]=[];});
+ function addTo(set,v){if(set.indexOf(v)<0){set.push(v);return true;}return false;}
+ function firstOfSeq(seq){
+  var res=[],allNull=true;
+  for(var i=0;i<seq.length;i++){var s=seq[i];
+   if(ntSet[s]){out.first[s].forEach(function(t){addTo(res,t);});
+    if(!out.nullable[s]){allNull=false;break;}}
+   else{addTo(res,s);allNull=false;break;}}
+  return {set:res,nullable:allNull};
+ }
+ var changed=true,guard=0;
+ while(changed&&guard++<200){changed=false;
+  out.productions.forEach(function(p){
+   var f=firstOfSeq(p.rhs);
+   f.set.forEach(function(t){if(addTo(out.first[p.lhs],t))changed=true;});
+   if(f.nullable&&!out.nullable[p.lhs]){out.nullable[p.lhs]=true;changed=true;}
+  });}
+ addTo(out.follow[out.start],"$");
+ changed=true;guard=0;
+ while(changed&&guard++<200){changed=false;
+  out.productions.forEach(function(p){
+   for(var i=0;i<p.rhs.length;i++){var s=p.rhs[i];if(!ntSet[s])continue;
+    var rest=firstOfSeq(p.rhs.slice(i+1));
+    rest.set.forEach(function(t){if(addTo(out.follow[s],t))changed=true;});
+    if(rest.nullable)out.follow[p.lhs].slice().forEach(function(t){if(addTo(out.follow[s],t))changed=true;});
+   }});}
+ function sortTerms(a){return a.slice().sort(function(x,y){
+  var ix=x==="$"?-1:termOrder.indexOf(x),iy=y==="$"?-1:termOrder.indexOf(y);return ix-iy;});}
+ out.nonterminals.forEach(function(a){out.first[a]=sortTerms(out.first[a]);out.follow[a]=sortTerms(out.follow[a]);});
+ out.productions.forEach(function(p){
+  var f=firstOfSeq(p.rhs),targets=f.set.slice();
+  if(f.nullable)out.follow[p.lhs].forEach(function(t){addTo(targets,t);});
+  targets.forEach(function(t){
+   if(!out.table[p.lhs])out.table[p.lhs]=nullObj();
+   if(!out.table[p.lhs][t])out.table[p.lhs][t]=[];
+   if(out.table[p.lhs][t].indexOf(p.id)<0)out.table[p.lhs][t].push(p.id);
+  });});
+ Object.keys(out.table).forEach(function(a){Object.keys(out.table[a]).forEach(function(t){
+  if(out.table[a][t].length>1)out.conflicts.push({nt:a,terminal:t,productions:out.table[a][t].slice()});});});
+ var edges=nullObj();
+ out.nonterminals.forEach(function(a){edges[a]=[];});
+ out.productions.forEach(function(p){
+  for(var i=0;i<p.rhs.length;i++){var s=p.rhs[i];
+   if(!ntSet[s])break;
+   if(edges[p.lhs].indexOf(s)<0)edges[p.lhs].push(s);
+   if(!out.nullable[s])break;}});
+ out.nonterminals.forEach(function(a){
+  var stack=edges[a].slice(),seen=nullObj();
+  while(stack.length){var cur=stack.pop();
+   if(cur===a){out.leftRecursive.push(a);break;}
+   if(seen[cur])continue;seen[cur]=1;
+   (edges[cur]||[]).forEach(function(n){stack.push(n);});}});
+ var reach=nullObj(),stack=[out.start];
+ while(stack.length){var cur2=stack.pop();if(reach[cur2])continue;reach[cur2]=1;
+  out.productions.forEach(function(p){if(p.lhs===cur2)p.rhs.forEach(function(s){if(ntSet[s])stack.push(s);});});}
+ out.unreachable=out.nonterminals.filter(function(a){return !reach[a];});
+ if(out.conflicts.length)out.warnings.push(msg("تعارضات LL(1): "+out.conflicts.length+" — القواعد ليست LL(1).","LL(1) conflicts: "+out.conflicts.length+" — grammar is not LL(1)."));
+ if(out.leftRecursive.length)out.warnings.push(msg("عودية يسارية في: "+out.leftRecursive.join(", "),"Left recursion in: "+out.leftRecursive.join(", ")));
+ if(out.unreachable.length)out.warnings.push(msg("غير طرفيات غير قابلة للوصول: "+out.unreachable.join(", "),"Unreachable nonterminals: "+out.unreachable.join(", ")));
+ out.isLL1=out.conflicts.length===0&&out.leftRecursive.length===0;
+ return out;
+}
+
+/* ---------- 4 Expression parser (Pratt) shared by 4/6/7 ---------- */
+function tokenizeExpr(str){
+ var toks=[],i=0;
+ while(i<str.length){var c=str[i];
+  if(/\s/.test(c)){i++;continue;}
+  if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(str[i+1]||""))){
+   var m=str.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
+   var nv=parseFloat(m[0]);
+   if(!isFinite(nv))throw msg("عدد حرفي غير منتهٍ «"+m[0]+"» مرفوض.","Non-finite numeric literal '"+m[0]+"' rejected.");
+   toks.push({kind:"num",value:nv,text:m[0]});i+=m[0].length;continue;}
+  if(/[A-Za-z_]/.test(c)){var m2=str.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
+   toks.push({kind:"id",name:m2[0]});i+=m2[0].length;continue;}
+  if("+-*/%^(),".indexOf(c)>=0){toks.push({kind:"op",op:c});i++;continue;}
+  throw msg("حرف غير قانوني «"+c+"» في التعبير.","Illegal character '"+c+"' in expression.");
+ }
+ toks.push({kind:"end"});
+ return toks;
+}
+var BIN_PREC={"+":1,"-":1,"*":2,"/":2,"%":2,"^":4};
+function parseExpression(str){
+ if(typeof str!=="string"||!str.trim())throw msg("التعبير فارغ.","Expression is empty.");
+ if(str.length>1000)throw msg("التعبير أطول من 1000 حرف.","Expression longer than 1,000 characters.");
+ var toks=tokenizeExpr(str),pos=0;
+ function peek(){return toks[pos];}
+ function parseExpr(minPrec){
+  var left=parseUnary();
+  while(peek().kind==="op"&&BIN_PREC[peek().op]!==undefined&&BIN_PREC[peek().op]>=minPrec){
+   var op=toks[pos++].op,prec=BIN_PREC[op];
+   var right=parseExpr(op==="^"?prec:prec+1);
+   left={kind:"bin",op:op,l:left,r:right};}
+  return left;
+ }
+ function parseUnary(){
+  if(peek().kind==="op"&&peek().op==="-"){pos++;return {kind:"un",op:"-",x:parseExpr(3)};}
+  if(peek().kind==="op"&&peek().op==="+"){pos++;return parseUnary();}
+  return parsePrimary();
+ }
+ function parsePrimary(){
+  var t=toks[pos++];
+  if(t.kind==="num")return {kind:"num",value:t.value,text:t.text};
+  if(t.kind==="id"){
+   if(peek().kind==="op"&&peek().op==="("){
+    if(t.name!=="sqrt"&&t.name!=="abs")throw msg("دالة غير مدعومة «"+t.name+"» (المدعوم sqrt/abs).","Unsupported function '"+t.name+"' (supported: sqrt/abs).");
+    pos++;var arg=parseExpr(1);
+    if(!(peek().kind==="op"&&peek().op===")"))throw msg("قوس إغلاق مفقود بعد "+t.name+".","Missing closing parenthesis after "+t.name+".");
+    pos++;return {kind:"call",name:t.name,x:arg};}
+   return {kind:"var",name:t.name};}
+  if(t.kind==="op"&&t.op==="("){var e=parseExpr(1);
+   if(!(peek().kind==="op"&&peek().op===")"))throw msg("قوس إغلاق مفقود.","Missing closing parenthesis.");
+   pos++;return e;}
+  throw msg("رمز غير متوقع في التعبير.","Unexpected token in expression.");
+ }
+ var ast=parseExpr(1);
+ if(peek().kind!=="end")throw msg("رموز زائدة بعد نهاية التعبير.","Extra tokens after end of expression.");
+ return ast;
+}
+function astStats(node){
+ if(node.kind==="num"||node.kind==="var")return {nodes:1,depth:1};
+ if(node.kind==="un"||node.kind==="call"){var s=astStats(node.x);return {nodes:s.nodes+1,depth:s.depth+1};}
+ var a=astStats(node.l),b=astStats(node.r);
+ return {nodes:a.nodes+b.nodes+1,depth:Math.max(a.depth,b.depth)+1};
+}
+function astPostfix(node,out){out=out||[];
+ if(node.kind==="num")out.push(node.text);
+ else if(node.kind==="var")out.push(node.name);
+ else if(node.kind==="un"){astPostfix(node.x,out);out.push("neg");}
+ else if(node.kind==="call"){astPostfix(node.x,out);out.push(node.name);}
+ else{astPostfix(node.l,out);astPostfix(node.r,out);out.push(node.op);}
+ return out;
+}
+function astVars(node,set){set=set||nullObj();
+ if(node.kind==="var")set[node.name]=1;
+ else if(node.kind==="un"||node.kind==="call")astVars(node.x,set);
+ else if(node.kind==="bin"){astVars(node.l,set);astVars(node.r,set);}
+ return Object.keys(set);
+}
+function evaluateAst(node,vars){
+ var v;
+ if(node.kind==="num")v=node.value;
+ else if(node.kind==="var"){
+  if(!Object.prototype.hasOwnProperty.call(vars,node.name))
+   throw msg("متغير مجهول «"+node.name+"» — عرّفه في حقل المتغيرات.","Unknown variable '"+node.name+"' — define it in the variables field.");
+  v=vars[node.name];}
+ else if(node.kind==="un")v=-evaluateAst(node.x,vars);
+ else if(node.kind==="call"){var x=evaluateAst(node.x,vars);
+  if(node.name==="sqrt"){if(x<0)throw msg("جذر تربيعي لعدد سالب.","Square root of a negative number.");v=Math.sqrt(x);}
+  else v=Math.abs(x);}
+ else{var l=evaluateAst(node.l,vars),r=evaluateAst(node.r,vars);
+  if(node.op==="+")v=l+r;else if(node.op==="-")v=l-r;
+  else if(node.op==="*")v=l*r;
+  else if(node.op==="/"){if(r===0)throw msg("قسمة على صفر.","Division by zero.");v=l/r;}
+  else if(node.op==="%"){if(r===0)throw msg("باقي قسمة على صفر.","Modulo by zero.");v=l%r;}
+  else v=Math.pow(l,r);}
+ if(!isFin(v))throw msg("نتيجة التعبير غير منتهية (فيض/NaN).","Expression result is not finite (overflow/NaN).");
+ return v;
+}
+function renderAst(node,parentPrec,ctx){
+ var prec=node.kind==="bin"?BIN_PREC[node.op]:(node.kind==="un"?3:9),s;
+ if(node.kind==="num")s=node.text!==undefined?node.text:String(node.value);
+ else if(node.kind==="var")s=node.name;
+ else if(node.kind==="call")s=node.name+"("+renderAst(node.x,0)+")";
+ else if(node.kind==="un")s="-"+renderAst(node.x,3);
+ else s=renderAst(node.l,prec,{op:node.op,side:"l"})+" "+node.op+" "+
+   renderAst(node.r,node.op==="^"?prec:prec+1,{op:node.op,side:"r"});
+ /* left-nested ^ needs parens (^ is right-associative): (2^3)^2, not 2^3^2.
+    A negative numeric literal inside any operator needs parens so reparse
+    keeps its meaning: (-2)^2, not -(2^2). */
+ var need=prec<(parentPrec||0)||
+   (ctx&&ctx.op==="^"&&ctx.side==="l"&&node.kind==="bin"&&node.op==="^")||
+   (node.kind==="num"&&node.value<0&&(parentPrec||0)>0);
+ return need?"("+s+")":s;
+}
+function analyzeExpression(exprStr,varsStr){
+ var out={error:null,ast:null,nodes:null,depth:null,postfix:[],value:null,vars:nullObj(),usedVars:[]};
+ if(typeof varsStr==="string"&&varsStr.trim()){
+  var parts=varsStr.split(",");
+  for(var i=0;i<parts.length;i++){
+   var m=parts[i].trim().match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)$/);
+   if(!m){out.error=msg("تعريف متغير غير صالح: «"+parts[i].trim()+"» (الصيغة name=value).","Invalid variable definition: '"+parts[i].trim()+"' (form name=value).");return out;}
+   if(Object.prototype.hasOwnProperty.call(out.vars,m[1])){out.error=msg("متغير مكرر «"+m[1]+"».","Duplicate variable '"+m[1]+"'.");return out;}
+   var vv=parseFloat(m[2]);
+   if(!isFin(vv)){out.error=msg("قيمة متغير غير منتهية «"+m[1]+"="+m[2]+"» مرفوضة حتى لو لم يُستخدم.","Non-finite variable value '"+m[1]+"="+m[2]+"' rejected even if unused.");return out;}
+   out.vars[m[1]]=vv;}}
+ try{out.ast=parseExpression(exprStr);}catch(e){out.error=e;return out;}
+ var st=astStats(out.ast);out.nodes=st.nodes;out.depth=st.depth;
+ out.postfix=astPostfix(out.ast);out.usedVars=astVars(out.ast);
+ try{out.value=evaluateAst(out.ast,out.vars);}catch(e){out.error=e;}
+ return out;
+}
+
+/* ---------- 5 Type checking ---------- */
+function tokenizeTyped(str){
+ var toks=[],i=0;
+ while(i<str.length){var c=str[i];
+  if(/\s/.test(c)){i++;continue;}
+  if(c==='"'){var j=i+1,buf="";
+   while(j<str.length&&str[j]!=='"'){if(str[j]==="\\"){buf+=str.slice(j,j+2);j+=2;}else{buf+=str[j];j++;}}
+   if(j>=str.length)throw msg("سلسلة غير منتهية.","Unterminated string.");
+   toks.push({kind:"string"});i=j+1;continue;}
+  if(/[0-9]/.test(c)){var m=str.slice(i).match(/^(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?/);
+   toks.push({kind:/[.eE]/.test(m[0])?"float":"int"});i+=m[0].length;continue;}
+  if(/[A-Za-z_]/.test(c)){var m2=str.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
+   if(m2[0]==="true"||m2[0]==="false")toks.push({kind:"bool"});
+   else toks.push({kind:"id",name:m2[0]});
+   i+=m2[0].length;continue;}
+  var two=str.substr(i,2);
+  if(["==","!=","<=",">=","&&","||"].indexOf(two)>=0){toks.push({kind:"op",op:two});i+=2;continue;}
+  if("+-*/%<>!()".indexOf(c)>=0){toks.push({kind:"op",op:c});i++;continue;}
+  throw msg("حرف غير قانوني «"+c+"».","Illegal character '"+c+"'.");}
+ toks.push({kind:"end"});return toks;
+}
+function typeOfExpr(str,lookup,errors,line){
+ var toks;
+ try{toks=tokenizeTyped(str);}catch(e){errors.push({line:line,ar:e.ar,en:e.en});return "error";}
+ var pos=0;
+ function peek(){return toks[pos];}
+ function isOp(o){return peek().kind==="op"&&peek().op===o;}
+ function numeric(t){return t==="int"||t==="float";}
+ function combine(op,l,r){
+  if(l==="error"||r==="error")return "error";
+  if(op==="&&"||op==="||"){
+   if(l==="bool"&&r==="bool")return "bool";
+   errors.push({line:line,ar:"سطر "+line+": "+op+" يتطلب bool لا "+l+"/"+r,en:"Line "+line+": "+op+" requires bool, not "+l+"/"+r});return "error";}
+  if(op==="=="||op==="!="){
+   if(l===r||(numeric(l)&&numeric(r)))return "bool";
+   errors.push({line:line,ar:"سطر "+line+": مقارنة "+l+" مع "+r+" غير متوافقة",en:"Line "+line+": comparing "+l+" with "+r+" is incompatible"});return "error";}
+  if(op==="<"||op==="<="||op===">"||op===">="){
+   if(numeric(l)&&numeric(r))return "bool";
+   errors.push({line:line,ar:"سطر "+line+": مقارنة ترتيب تتطلب أعداداً لا "+l+"/"+r,en:"Line "+line+": ordering comparison requires numbers, not "+l+"/"+r});return "error";}
+  if(op==="+"&&l==="string"&&r==="string")return "string";
+  if(numeric(l)&&numeric(r))return (l==="float"||r==="float")?"float":"int";
+  errors.push({line:line,ar:"سطر "+line+": "+op+" بين "+l+" و"+r+" غير صالح",en:"Line "+line+": "+op+" between "+l+" and "+r+" is invalid"});
+  return "error";
+ }
+ function parseOr(){var l=parseAnd();while(isOp("||")){pos++;l=combine("||",l,parseAnd());}return l;}
+ function parseAnd(){var l=parseEq();while(isOp("&&")){pos++;l=combine("&&",l,parseEq());}return l;}
+ function parseEq(){var l=parseCmp();while(isOp("==")||isOp("!=")){var op=toks[pos++].op;l=combine(op,l,parseCmp());}return l;}
+ function parseCmp(){var l=parseAdd();while(isOp("<")||isOp("<=")||isOp(">")||isOp(">=")){var op=toks[pos++].op;l=combine(op,l,parseAdd());}return l;}
+ function parseAdd(){var l=parseMul();while(isOp("+")||isOp("-")){var op=toks[pos++].op;l=combine(op,l,parseMul());}return l;}
+ function parseMul(){var l=parseUnary();while(isOp("*")||isOp("/")||isOp("%")){var op=toks[pos++].op;l=combine(op,l,parseUnary());}return l;}
+ function parseUnary(){
+  if(isOp("!")){pos++;var t=parseUnary();
+   if(t!=="bool"&&t!=="error")errors.push({line:line,ar:"سطر "+line+": ! يتطلب bool لا "+t,en:"Line "+line+": ! requires bool, not "+t});
+   return t==="error"?"error":"bool";}
+  if(isOp("-")){pos++;var t2=parseUnary();
+   if(!numeric(t2)&&t2!=="error")errors.push({line:line,ar:"سطر "+line+": سالب أحادي على "+t2,en:"Line "+line+": unary minus on "+t2});
+   return numeric(t2)?t2:"error";}
+  return parsePrimary();}
+ function parsePrimary(){
+  var t=toks[pos++];
+  if(t.kind==="int"||t.kind==="float"||t.kind==="bool"||t.kind==="string")return t.kind;
+  if(t.kind==="id"){
+   if(["int","float","bool","string","true","false"].indexOf(t.name)>=0){
+    errors.push({line:line,ar:"سطر "+line+": «"+t.name+"» كلمة محجوزة لا تُستخدم معرّفاً",en:"Line "+line+": '"+t.name+"' is a reserved word and cannot be used as an identifier"});return "error";}
+   var sym=lookup(t.name);
+   if(!sym){errors.push({line:line,ar:"سطر "+line+": «"+t.name+"» غير مصرّح به",en:"Line "+line+": '"+t.name+"' is not declared"});return "error";}
+   return sym.type;}
+  if(t.kind==="op"&&t.op==="("){var inner=parseOr();
+   if(!isOp(")")){errors.push({line:line,ar:"سطر "+line+": قوس إغلاق مفقود",en:"Line "+line+": missing closing parenthesis"});return "error";}
+   pos++;return inner;}
+  errors.push({line:line,ar:"سطر "+line+": تعبير غير صالح",en:"Line "+line+": invalid expression"});
+  return "error";}
+ var result=parseOr();
+ if(peek().kind!=="end"){errors.push({line:line,ar:"سطر "+line+": رموز زائدة في التعبير",en:"Line "+line+": extra tokens in expression"});return "error";}
+ return result;
+}
+function checkTypes(code){
+ var out={error:null,symbols:[],errors:[],warnings:[],declarations:0,assignments:0,statements:0,maxDepth:0};
+ if(typeof code!=="string"||code.length>20000){out.error=msg("الكود طويل جداً.","Code too long.");return out;}
+ var scopes=[nullObj()];
+ function lookup(name){for(var i=scopes.length-1;i>=0;i--)if(scopes[i][name])return scopes[i][name];return null;}
+ function assignable(src,dst){return src===dst||(src==="int"&&dst==="float");}
+ /* Strip line and block comments (string-aware), preserving line numbers.
+    Self-reference in an initializer is an error (documented semantics),
+    even when an outer declaration of the same name exists. */
+ var stripped="",inStr2=false,inLineC=false,inBlockC=false,blockStartLine=1,curLine=1;
+ for(var bi=0;bi<code.length;bi++){
+  var bc=code[bi],bn=code[bi+1]||"";
+  if(bc==="\n"){inLineC=false;inStr2=false;curLine++;stripped+=bc;continue;}
+  if(inBlockC){if(bc==="*"&&bn==="/"){stripped+="  ";bi++;inBlockC=false;}else stripped+=" ";continue;}
+  if(inLineC){stripped+=" ";continue;}
+  if(inStr2){stripped+=bc;if(bc==="\\"&&bn){stripped+=bn;bi++;}else if(bc==='"')inStr2=false;continue;}
+  if(bc==='"'){inStr2=true;stripped+=bc;continue;}
+  if(bc==="/"&&bn==="/"){inLineC=true;stripped+="  ";bi++;continue;}
+  if(bc==="/"&&bn==="*"){inBlockC=true;blockStartLine=curLine;stripped+="  ";bi++;continue;}
+  stripped+=bc;
+ }
+ if(inBlockC){out.error=msg("تعليق كتلة /* غير منتهٍ يبدأ في السطر "+blockStartLine+".","Unterminated /* block comment starting at line "+blockStartLine+".");return out;}
+ var lines=stripped.split("\n");
+ for(var li=0;li<lines.length;li++){
+  var raw=lines[li],ln=li+1,line="",inStr=false;
+  for(var ci=0;ci<raw.length;ci++){
+   if(raw[ci]==='"'&&raw[ci-1]!=="\\")inStr=!inStr;
+   if(!inStr&&raw[ci]==="/"&&raw[ci+1]==="/")break;
+   line+=raw[ci];}
+  line=line.trim();
+  if(!line)continue;
+  if(line==="{"){scopes.push(nullObj());out.maxDepth=Math.max(out.maxDepth,scopes.length-1);continue;}
+  if(line==="}"){if(scopes.length===1){out.error=msg("قوس إغلاق زائد في السطر "+ln+".","Extra closing brace at line "+ln+".");return out;}
+   scopes.pop();continue;}
+  out.statements++;
+  if(line[line.length-1]!==";"){out.errors.push({line:ln,ar:"سطر "+ln+": فاصلة منقوطة مفقودة",en:"Line "+ln+": missing semicolon"});continue;}
+  var body=line.slice(0,-1).trim();
+  var decl=body.match(/^(int|float|bool|string)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:=([\s\S]+))?$/);
+  if(decl){
+   var type=decl[1],name=decl[2],init=decl[3];
+   out.declarations++;
+   if(["int","float","bool","string","true","false"].indexOf(name)>=0){
+    out.errors.push({line:ln,ar:"سطر "+ln+": «"+name+"» كلمة محجوزة لا تُصرَّح معرّفاً",en:"Line "+ln+": '"+name+"' is a reserved word and cannot be declared as an identifier"});continue;}
+   var cur=scopes[scopes.length-1];
+   if(cur[name]){out.errors.push({line:ln,ar:"سطر "+ln+": إعادة تصريح «"+name+"» في النطاق نفسه",en:"Line "+ln+": redeclaration of '"+name+"' in the same scope"});continue;}
+   var outer=lookup(name);
+   if(outer)out.warnings.push(msg("سطر "+ln+": «"+name+"» يظلّل تصريحاً خارجياً ("+outer.type+").","Line "+ln+": '"+name+"' shadows an outer declaration ("+outer.type+")."));
+   if(init!==undefined){
+    var selfRef=false;
+    try{tokenizeTyped(init).forEach(function(tk){if(tk.kind==="id"&&tk.name===name)selfRef=true;});}catch(e2){}
+    if(selfRef)out.errors.push({line:ln,ar:"سطر "+ln+": تهيئة ذاتية — «"+name+"» يُستخدم في مهيّئه نفسه قبل اكتمال تصريحه",en:"Line "+ln+": self-initialization — '"+name+"' is used in its own initializer before its declaration completes"});}
+   var sym={name:name,type:type,scope:scopes.length-1,line:ln};
+   cur[name]=sym;out.symbols.push(sym);
+   if(init!==undefined){
+    if(init.trim()[0]==="="){out.errors.push({line:ln,ar:"سطر "+ln+": إسناد غير صالح",en:"Line "+ln+": invalid assignment"});continue;}
+    var srcT=typeOfExpr(init,lookup,out.errors,ln);
+    if(srcT!=="error"&&!assignable(srcT,type))
+     out.errors.push({line:ln,ar:"سطر "+ln+": تهيئة "+type+" بقيمة "+srcT+" غير مسموحة (التوسيع الوحيد int→float)",en:"Line "+ln+": initializing "+type+" with "+srcT+" is not allowed (only widening is int→float)"});}
+   continue;}
+  var asg=body.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)([\s\S]+)$/);
+  if(asg){
+   out.assignments++;
+   if(["int","float","bool","string","true","false"].indexOf(asg[1])>=0){
+    out.errors.push({line:ln,ar:"سطر "+ln+": «"+asg[1]+"» كلمة محجوزة لا تُستخدم معرّفاً",en:"Line "+ln+": '"+asg[1]+"' is a reserved word and cannot be used as an identifier"});continue;}
+   var target=lookup(asg[1]);
+   var srcT2=typeOfExpr(asg[2],lookup,out.errors,ln);
+   if(!target){out.errors.push({line:ln,ar:"سطر "+ln+": إسناد إلى «"+asg[1]+"» غير مصرّح به",en:"Line "+ln+": assignment to undeclared '"+asg[1]+"'"});continue;}
+   if(srcT2!=="error"&&!assignable(srcT2,target.type))
+    out.errors.push({line:ln,ar:"سطر "+ln+": إسناد "+srcT2+" إلى "+target.type+" «"+asg[1]+"» غير مسموح (التوسيع الوحيد int→float)",en:"Line "+ln+": assigning "+srcT2+" to "+target.type+" '"+asg[1]+"' is not allowed (only widening is int→float)"});
+   continue;}
+  out.errors.push({line:ln,ar:"سطر "+ln+": عبارة غير معروفة «"+line+"»",en:"Line "+ln+": unrecognized statement '"+line+"'"});
+ }
+ if(scopes.length>1){out.error=msg("كتلة غير مغلقة: "+(scopes.length-1)+" قوس فتح بلا إغلاق.","Unclosed block: "+(scopes.length-1)+" opening brace(s) without closing.");return out;}
+ out.errorCount=out.errors.length;
+ return out;
+}
+
+/* ---------- 6 TAC ---------- */
+function genTac(stmt){
+ var out={error:null,instructions:[],quads:[],temps:0,dst:null};
+ if(typeof stmt!=="string"||!stmt.trim()){out.error=msg("عبارة الإسناد فارغة.","Assignment statement is empty.");return out;}
+ var m=stmt.trim().match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)([\s\S]+?);?$/);
+ if(!m){out.error=msg("الصيغة: name = expression;","Form: name = expression;");return out;}
+ out.dst=m[1];
+ var ast;
+ try{ast=parseExpression(m[2]);}catch(e){out.error=e;return out;}
+ var counter=0;
+ /* Temporaries tN must skip every name used in the AST and the destination,
+    so a user variable t1 is never clobbered by a generated temporary. */
+ var usedNames=new Set(astVars(ast));usedNames.add(out.dst);
+ function newTemp(){var t;do{t="t"+(++counter);}while(usedNames.has(t));usedNames.add(t);return t;}
+ function gen(node,forced){
+  if(node.kind==="num")return node.text;
+  if(node.kind==="var")return node.name;
+  var t;
+  if(node.kind==="un"){var a=gen(node.x);t=forced||newTemp();
+   out.instructions.push(t+" = -"+a);
+   out.quads.push({op:"neg",arg1:a,arg2:"—",result:t});}
+  else if(node.kind==="call"){var a2=gen(node.x);t=forced||newTemp();
+   out.instructions.push(t+" = "+node.name+"("+a2+")");
+   out.quads.push({op:node.name,arg1:a2,arg2:"—",result:t});}
+  else{var l=gen(node.l),r=gen(node.r);t=forced||newTemp();
+   out.instructions.push(t+" = "+l+" "+node.op+" "+r);
+   out.quads.push({op:node.op,arg1:l,arg2:r,result:t});}
+  return t;
+ }
+ var src;
+ if(/^t\d+$/.test(out.dst)&&ast.kind!=="num"&&ast.kind!=="var"){
+  /* Destination is itself a temp name: generate the root operation directly
+     into it instead of t1 = a + b; t1 = t1 (redundant self-copy). */
+  src=gen(ast,out.dst);
+ }else{
+  src=gen(ast);
+  if(src!==out.dst){
+   out.instructions.push(out.dst+" = "+src);
+   out.quads.push({op:"=",arg1:src,arg2:"—",result:out.dst});}
+ }
+ out.temps=counter;out.count=out.instructions.length;
+ return out;
+}
+
+/* ---------- 7 Optimization ---------- */
+function cloneAst(n){
+ if(n.kind==="num")return {kind:"num",value:n.value,text:n.text};
+ if(n.kind==="var")return {kind:"var",name:n.name};
+ if(n.kind==="un")return {kind:"un",op:n.op,x:cloneAst(n.x)};
+ if(n.kind==="call")return {kind:"call",name:n.name,x:cloneAst(n.x)};
+ return {kind:"bin",op:n.op,l:cloneAst(n.l),r:cloneAst(n.r)};
+}
+function optimizeCode(code){
+ var out={error:null,before:0,after:0,reduction:null,lines:[],transforms:{fold:0,propagate:0,identity:0,dead:0},warnings:[]};
+ if(typeof code!=="string"||code.length>20000){out.error=msg("الكود طويل جداً.","Code too long.");return out;}
+ var rawLines=code.split("\n").map(function(s){return s.trim();}).filter(Boolean);
+ if(!rawLines.length){out.error=msg("لا تعليمات.","No instructions.");return out;}
+ if(rawLines.length>100){out.error=msg("أكثر من 100 تعليمة.","More than 100 instructions.");return out;}
+ var instrs=[],ret=null;
+ for(var i=0;i<rawLines.length;i++){
+  var line=rawLines[i].replace(/;$/,"");
+  var rm=line.match(/^return\s+([\s\S]+)$/);
+  if(rm){if(ret||i!==rawLines.length-1){out.error=msg("return يجب أن يكون السطر الأخير الوحيد.","return must be the single last line.");return out;}
+   try{ret={expr:parseExpression(rm[1])};}catch(e){out.error=e;return out;}
+   continue;}
+  var am=line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)([\s\S]+)$/);
+  if(!am){out.error=msg("سطر غير صالح "+(i+1)+": «"+rawLines[i]+"»","Invalid line "+(i+1)+": '"+rawLines[i]+"'");return out;}
+  try{instrs.push({dst:am[1],expr:parseExpression(am[2])});}
+  catch(e){out.error=msg("سطر "+(i+1)+": "+e.ar,"Line "+(i+1)+": "+e.en);return out;}
+ }
+ out.before=instrs.length+(ret?1:0);
+ var divZeroWarned=false,sqrtWarned=false,overflowWarned=false;
+ function fold(node){
+  if(node.kind==="un"){node.x=fold(node.x);
+   if(node.x.kind==="num"){out.transforms.fold++;return {kind:"num",value:-node.x.value,text:String(-node.x.value)};}
+   if(node.x.kind==="un"){out.transforms.identity++;return node.x.x;}
+   return node;}
+  if(node.kind==="call"){node.x=fold(node.x);
+   if(node.x.kind==="num"){
+    if(node.name==="sqrt"&&node.x.value<0){if(!sqrtWarned){out.warnings.push(msg("sqrt لثابت سالب لا يُطوى.","sqrt of a negative constant is not folded."));sqrtWarned=true;}return node;}
+    var v=node.name==="sqrt"?Math.sqrt(node.x.value):Math.abs(node.x.value);
+    out.transforms.fold++;return {kind:"num",value:v,text:String(v)};}
+   return node;}
+  if(node.kind==="bin"){
+   node.l=fold(node.l);node.r=fold(node.r);
+   if(node.l.kind==="num"&&node.r.kind==="num"){
+    if((node.op==="/"||node.op==="%")&&node.r.value===0){
+     if(!divZeroWarned){out.warnings.push(msg("قسمة ثابت على صفر لا تُطوى وتُترك كما هي.","Constant division by zero is not folded and is left as-is."));divZeroWarned=true;}
+     return node;}
+    var val;
+    try{val=evaluateAst(node,{});}catch(e){
+     if(!overflowWarned){out.warnings.push(msg("طيّ ثابت سيفيض/يعطي قيمة غير منتهية فلا يُطوى ويُترك كما هو.","Constant folding would overflow / give a non-finite value, so it is not folded and is left as-is."));overflowWarned=true;}
+     return node;}
+    out.transforms.fold++;return {kind:"num",value:val,text:String(val)};}
+   if(node.op==="+"&&node.r.kind==="num"&&node.r.value===0){out.transforms.identity++;return node.l;}
+   if(node.op==="+"&&node.l.kind==="num"&&node.l.value===0){out.transforms.identity++;return node.r;}
+   if(node.op==="-"&&node.r.kind==="num"&&node.r.value===0){out.transforms.identity++;return node.l;}
+   if(node.op==="*"&&node.r.kind==="num"&&node.r.value===1){out.transforms.identity++;return node.l;}
+   if(node.op==="*"&&node.l.kind==="num"&&node.l.value===1){out.transforms.identity++;return node.r;}
+   if(node.op==="/"&&node.r.kind==="num"&&node.r.value===1){out.transforms.identity++;return node.l;}
+   if(node.op==="^"&&node.r.kind==="num"&&node.r.value===1){out.transforms.identity++;return node.l;}
+   return node;}
+  return node;
+ }
+ function propagate(node,env,copies){
+  if(node.kind==="var"){
+   if(Object.prototype.hasOwnProperty.call(env,node.name)){
+    out.transforms.propagate++;
+    return {kind:"num",value:env[node.name],text:String(env[node.name])};}
+   if(Object.prototype.hasOwnProperty.call(copies,node.name)&&copies[node.name]!==node.name){
+    out.transforms.propagate++;return {kind:"var",name:copies[node.name]};}
+   return node;}
+  if(node.kind==="un"||node.kind==="call")node.x=propagate(node.x,env,copies);
+  if(node.kind==="bin"){node.l=propagate(node.l,env,copies);node.r=propagate(node.r,env,copies);}
+  return node;
+ }
+ function simplifyPass(){
+  var env=nullObj(),copies=nullObj(),changed=false;
+  instrs.forEach(function(ins){
+   var before=JSON.stringify(ins.expr);
+   ins.expr=fold(propagate(cloneAst(ins.expr),env,copies));
+   if(JSON.stringify(ins.expr)!==before)changed=true;
+   Object.keys(copies).forEach(function(k){if(copies[k]===ins.dst)delete copies[k];});
+   delete copies[ins.dst];
+   if(ins.expr.kind==="num")env[ins.dst]=ins.expr.value;
+   else{delete env[ins.dst];
+    if(ins.expr.kind==="var")copies[ins.dst]=ins.expr.name;}
+  });
+  if(ret){var b2=JSON.stringify(ret.expr);
+   ret.expr=fold(propagate(cloneAst(ret.expr),env,copies));
+   if(JSON.stringify(ret.expr)!==b2)changed=true;}
+  return changed;
+ }
+ /* An RHS is provably total only if it cannot trap: /, %, ^ (overflow),
+    sqrt (negative) and reads of free/undefined variables may trap, so a
+    dead assignment with such an RHS is kept live instead of eliminated. */
+ function mayTrap(node,defined){
+  if(node.kind==="var")return !defined.has(node.name);
+  if(node.kind==="call")return node.name==="sqrt"||mayTrap(node.x,defined);
+  if(node.kind==="un")return mayTrap(node.x,defined);
+  if(node.kind==="bin"){
+   if(node.op==="/"||node.op==="%"||node.op==="^")return true;
+   return mayTrap(node.l,defined)||mayTrap(node.r,defined);}
+  return false;
+ }
+ function deadPass(){
+  if(!ret)return false;
+  var live=nullObj();astVars(ret.expr).forEach(function(v){live[v]=1;});
+  var definedBefore=[],seenDef=new Set();
+  instrs.forEach(function(x){definedBefore.push(new Set(seenDef));seenDef.add(x.dst);});
+  var keep=[];
+  for(var i=instrs.length-1;i>=0;i--){
+   var ins=instrs[i];
+   if(live[ins.dst]||mayTrap(ins.expr,definedBefore[i])){keep.unshift(ins);delete live[ins.dst];
+    astVars(ins.expr).forEach(function(v){live[v]=1;});}
+   else out.transforms.dead++;
+  }
+  var removed=keep.length!==instrs.length;
+  instrs=keep;return removed;
+ }
+ for(var iter=0;iter<20;iter++){
+  var c1=simplifyPass(),c2=deadPass();
+  if(!c1&&!c2)break;
+ }
+ if(!ret)out.warnings.push(msg("بلا return: كل التعريفات حية فلا حذف كود ميت.","Without return: every definition is live, so no dead-code elimination."));
+ out.lines=instrs.map(function(ins){return ins.dst+" = "+renderAst(ins.expr,0);});
+ if(ret)out.lines.push("return "+renderAst(ret.expr,0));
+ out.after=out.lines.length;
+ out.reduction=out.before?100*(out.before-out.after)/out.before:0;
+ return out;
+}
+
+/* ---------- 8 CFG dominators & liveness ---------- */
+function analyzeCfg(entry,edgesText,defUseText){
+ var out={error:null,blocks:[],succ:nullObj(),pred:nullObj(),reachable:[],unreachable:[],dom:nullObj(),idom:nullObj(),
+  liveIn:nullObj(),liveOut:nullObj(),def:nullObj(),use:nullObj(),edgeCount:0,backEdges:0,domPairs:0,warnings:[]};
+ var lines=String(edgesText||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);
+ if(!lines.length){out.error=msg("لا كتل.","No blocks.");return out;}
+ if(lines.length>60){out.error=msg("أكثر من 60 كتلة.","More than 60 blocks.");return out;}
+ for(var i=0;i<lines.length;i++){
+  var m=lines[i].match(/^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/);
+  if(!m){out.error=msg("سطر كتلة غير صالح: «"+lines[i]+"» (الصيغة B1: B2, B3).","Invalid block line: '"+lines[i]+"' (form B1: B2, B3).");return out;}
+  if(out.succ[m[1]]){out.error=msg("كتلة مكررة «"+m[1]+"».","Duplicate block '"+m[1]+"'.");return out;}
+  out.blocks.push(m[1]);
+  out.succ[m[1]]=m[2].trim()?uniq(m[2].split(",").map(function(s){return s.trim();}).filter(Boolean)):[];
+ }
+ entry=String(entry||"").trim();
+ if(out.blocks.indexOf(entry)<0){out.error=msg("كتلة الدخول «"+entry+"» غير موجودة.","Entry block '"+entry+"' does not exist.");return out;}
+ out.entry=entry;
+ var unknown=[];
+ out.blocks.forEach(function(b){out.pred[b]=[];out.def[b]=[];out.use[b]=[];});
+ out.blocks.forEach(function(b){out.succ[b].forEach(function(s){
+  if(out.blocks.indexOf(s)<0){if(unknown.indexOf(s)<0)unknown.push(s);}
+  else{out.pred[s].push(b);out.edgeCount++;}});});
+ if(unknown.length){out.error=msg("خلفاء غير معرّفين: "+unknown.join(", "),"Undefined successors: "+unknown.join(", "));return out;}
+ var duLines=String(defUseText||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);
+ var duSeen=nullObj();
+ for(var d=0;d<duLines.length;d++){
+  var dm=duLines[d].match(/^([A-Za-z_][A-Za-z0-9_]*)\s+def=([A-Za-z0-9_,\-]*)\s+use=([A-Za-z0-9_,\-]*)$/);
+  if(!dm){out.error=msg("سطر def/use غير صالح: «"+duLines[d]+"» (الصيغة B1 def=a,b use=-).","Invalid def/use line: '"+duLines[d]+"' (form B1 def=a,b use=-).");return out;}
+  if(out.blocks.indexOf(dm[1])<0){out.error=msg("def/use لكتلة غير موجودة «"+dm[1]+"».","def/use for unknown block '"+dm[1]+"'.");return out;}
+  if(duSeen[dm[1]]){out.error=msg("def/use مكرر للكتلة «"+dm[1]+"».","Duplicate def/use for block '"+dm[1]+"'.");return out;}
+  duSeen[dm[1]]=1;
+  function parseVars(s){return (!s||s==="-")?[]:uniq(s.split(",").map(function(x){return x.trim();}).filter(Boolean));}
+  var defToks=dm[2]?dm[2].split(",").map(function(x){return x.trim();}):[];
+  var useToks=dm[3]?dm[3].split(",").map(function(x){return x.trim();}):[];
+  if((defToks.indexOf("-")>=0&&defToks.length>1)||(useToks.indexOf("-")>=0&&useToks.length>1)){
+   out.error=msg("«-» علامة فراغ للحقل كله فقط ولا تُخلط بمتغيرات في def/use (كتلة "+dm[1]+").","'-' is the whole-field empty marker only and cannot be mixed with variables in def/use (block "+dm[1]+").");return out;}
+  out.def[dm[1]]=parseVars(dm[2]);out.use[dm[1]]=parseVars(dm[3]);
+ }
+ var missing=out.blocks.filter(function(b){return !duSeen[b];});
+ if(missing.length)out.warnings.push(msg("بلا سطر def/use (تُعامل فارغة): "+missing.join(", "),"No def/use line (treated empty): "+missing.join(", ")));
+ var reach=nullObj(),stack=[entry];
+ while(stack.length){var cur=stack.pop();if(reach[cur])continue;reach[cur]=1;
+  out.succ[cur].forEach(function(s){stack.push(s);});}
+ out.reachable=out.blocks.filter(function(b){return reach[b];});
+ out.unreachable=out.blocks.filter(function(b){return !reach[b];});
+ if(out.unreachable.length)out.warnings.push(msg("كتل غير قابلة للوصول: "+out.unreachable.join(", "),"Unreachable blocks: "+out.unreachable.join(", ")));
+ out.reachable.forEach(function(b){out.dom[b]=(b===entry)?[entry]:out.reachable.slice();});
+ var changed=true,guard=0;
+ while(changed&&guard++<200){changed=false;
+  out.reachable.forEach(function(b){
+   if(b===entry)return;
+   var preds=out.pred[b].filter(function(p){return reach[p];});
+   if(!preds.length)return;
+   var inter=out.dom[preds[0]].slice();
+   preds.slice(1).forEach(function(p){inter=inter.filter(function(x){return out.dom[p].indexOf(x)>=0;});});
+   var nd=uniq([b].concat(inter));
+   nd=out.reachable.filter(function(x){return nd.indexOf(x)>=0;});
+   if(nd.join(",")!==out.dom[b].join(",")){out.dom[b]=nd;changed=true;}
+  });}
+ out.reachable.forEach(function(b){
+  out.domPairs+=out.dom[b].length;
+  if(b===entry){out.idom[b]=null;return;}
+  var strict=out.dom[b].filter(function(x){return x!==b;});
+  strict.sort(function(x,y){return out.dom[y].length-out.dom[x].length;});
+  out.idom[b]=strict.length?strict[0]:null;
+ });
+ out.blocks.forEach(function(b){out.succ[b].forEach(function(s){
+  if(reach[b]&&reach[s]&&out.dom[b].indexOf(s)>=0)out.backEdges++;});});
+ out.blocks.forEach(function(b){out.liveIn[b]=[];out.liveOut[b]=[];});
+ changed=true;guard=0;
+ while(changed&&guard++<200){changed=false;
+  for(var bi=out.blocks.length-1;bi>=0;bi--){var b2=out.blocks[bi];
+   var lo=[];
+   out.succ[b2].forEach(function(s){out.liveIn[s].forEach(function(v){if(lo.indexOf(v)<0)lo.push(v);});});
+   var li=out.use[b2].slice();
+   lo.forEach(function(v){if(out.def[b2].indexOf(v)<0&&li.indexOf(v)<0)li.push(v);});
+   li.sort();lo.sort();
+   if(li.join(",")!==out.liveIn[b2].join(",")||lo.join(",")!==out.liveOut[b2].join(",")){
+    out.liveIn[b2]=li;out.liveOut[b2]=lo;changed=true;}}}
+ return out;
+}
+
+/* ---------- 9 Register allocation ---------- */
+function allocateRegisters(rangesText,kStr){
+ var out={error:null,names:[],ranges:nullObj(),edges:[],degree:nullObj(),assign:nullObj(),spills:[],colorsUsed:0,
+  maxClique:0,cliqueExact:true,warnings:[]};
+ if(!/^\d+$/.test(String(kStr||"").trim())){out.error=msg("K يجب أن يكون عدداً صحيحاً.","K must be an integer.");return out;}
+ var K=parseInt(kStr,10);
+ if(K<1||K>16){out.error=msg("K بين 1 و16.","K must be between 1 and 16.");return out;}
+ out.K=K;
+ var lines=String(rangesText||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);
+ if(!lines.length){out.error=msg("لا مديات حياة.","No live ranges.");return out;}
+ if(lines.length>40){out.error=msg("أكثر من 40 مدى حياة.","More than 40 live ranges.");return out;}
+ for(var i=0;i<lines.length;i++){
+  var m=lines[i].match(/^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(\d+)\s*-\s*(\d+)$/);
+  if(!m){out.error=msg("سطر مدى غير صالح: «"+lines[i]+"» (الصيغة a: 1-10).","Invalid range line: '"+lines[i]+"' (form a: 1-10).");return out;}
+  if(out.ranges[m[1]]){out.error=msg("متغير مكرر «"+m[1]+"».","Duplicate variable '"+m[1]+"'.");return out;}
+  var lo=parseInt(m[2],10),hi=parseInt(m[3],10);
+  if(!isFin(lo)||!isFin(hi)||lo>1000000||hi>1000000){
+   out.error=msg("طرفا مدى «"+m[1]+"» يجب أن يكونا منتهيين ولا يتجاوزا 1000000.","Range '"+m[1]+"' endpoints must be finite and at most 1,000,000.");return out;}
+  if(hi<lo){out.error=msg("مدى «"+m[1]+"» نهايته قبل بدايته.","Range '"+m[1]+"' ends before it starts.");return out;}
+  out.names.push(m[1]);out.ranges[m[1]]={lo:lo,hi:hi};out.degree[m[1]]=0;
+ }
+ var adj=nullObj();out.names.forEach(function(n){adj[n]=nullObj();});
+ for(var a=0;a<out.names.length;a++)for(var b=a+1;b<out.names.length;b++){
+  var u=out.names[a],v=out.names[b],ru=out.ranges[u],rv=out.ranges[v];
+  if(ru.lo<=rv.hi&&rv.lo<=ru.hi){adj[u][v]=1;adj[v][u]=1;out.edges.push([u,v]);
+   out.degree[u]++;out.degree[v]++;}}
+ out.adj=adj;
+ /* exact max clique (branch & bound) for n<=24, greedy lower bound otherwise */
+ if(out.names.length<=24){
+  var best=0;
+  function expand(cand,size){
+   while(cand.length){
+    if(size+cand.length<=best)return;
+    var v=cand.pop();
+    var next=cand.filter(function(x){return adj[v][x];});
+    if(size+1>best)best=size+1;
+    expand(next,size+1);
+   }}
+  expand(out.names.slice(),0);
+  out.maxClique=best;out.cliqueExact=true;
+ }else{
+  var order=out.names.slice().sort(function(x,y){return out.degree[y]-out.degree[x];});
+  var clique=[];
+  order.forEach(function(v){if(clique.every(function(x){return adj[v][x];}))clique.push(v);});
+  out.maxClique=clique.length;out.cliqueExact=false;
+ }
+ /* Chaitin simplify / select */
+ var remaining=out.names.slice(),stack=[];
+ function degIn(n){return remaining.filter(function(x){return x!==n&&adj[n][x];}).length;}
+ while(remaining.length){
+  var pick=null;
+  for(var i2=0;i2<remaining.length;i2++){if(degIn(remaining[i2])<K){pick=remaining[i2];break;}}
+  var spillCand=false;
+  if(!pick){spillCand=true;var bd=-1;
+   remaining.forEach(function(n){var d=degIn(n);if(d>bd){bd=d;pick=n;}});}
+  stack.push({name:pick,spillCandidate:spillCand});
+  remaining=remaining.filter(function(x){return x!==pick;});
+ }
+ out.simplifyOrder=stack.map(function(s){return s.name+(s.spillCandidate?"*":"");});
+ for(var si=stack.length-1;si>=0;si--){
+  var name=stack[si].name,used=nullObj();
+  Object.keys(adj[name]).forEach(function(nb){
+   if(out.assign[nb]!==undefined&&out.assign[nb]!==null)used[out.assign[nb]]=1;});
+  var color=null;
+  for(var c=0;c<K;c++)if(!used[c]){color=c;break;}
+  out.assign[name]=color;
+  if(color===null)out.spills.push(name);
+ }
+ out.spills.sort(function(x,y){return out.names.indexOf(x)-out.names.indexOf(y);});
+ var usedColors=nullObj();
+ Object.keys(out.assign).forEach(function(n){if(out.assign[n]!==null)usedColors[out.assign[n]]=1;});
+ out.colorsUsed=Object.keys(usedColors).length;
+ if(!out.cliqueExact)out.warnings.push(msg("أكثر من 24 متغيراً: قيمة الزمرة "+out.maxClique+" حد أدنى جشع (greedy lower bound) لا زمرة قصوى دقيقة.","More than 24 variables: clique value "+out.maxClique+" is a greedy lower bound, not an exact maximum clique."));
+ if(out.spills.length)out.warnings.push(msg("انسكاب إلى الذاكرة: "+out.spills.join(", ")+" ("+(out.cliqueExact?"زمرة قصوى دقيقة ":"حد زمرة جشع أدنى ")+out.maxClique+" مقابل K="+K+").","Spilled to memory: "+out.spills.join(", ")+" ("+(out.cliqueExact?"exact max clique ":"greedy clique lower bound ")+out.maxClique+" vs K="+K+")."));
+ return out;
+}
+
+/* ---------- 10 Strict CSV ---------- */
+function validTimestamp(s){
+ var m=s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(Z|[+-]\d{2}:\d{2})?$/);
+ if(!m)return false;
+ var y=+m[1],mo=+m[2],d=+m[3],h=+m[4],mi=+m[5],se=+m[6];
+ if(mo<1||mo>12||h>23||mi>59||se>59)return false;
+ var dim=[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31][mo-1];
+ if(d<1||d>dim)return false;
+ if(m[7]&&m[7]!=="Z"){
+  var oh=+m[7].slice(1,3),om=+m[7].slice(4,6);
+  if(om>59||oh>14||(oh===14&&om>0))return false;}
+ return true;
+}
+/* Instant for duplicate detection: Z and numeric offsets are normalized to
+   UTC; a timestamp with no offset is treated as UTC (documented assumption). */
+function timestampInstant(s){
+ var m=s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(Z|[+-]\d{2}:\d{2})?$/);
+ if(!m)return null;
+ var offMin=0;
+ if(m[7]&&m[7]!=="Z")offMin=(m[7][0]==="-"?-1:1)*((+m[7].slice(1,3))*60+(+m[7].slice(4,6)));
+ /* days-from-civil (Howard Hinnant) — avoids Date.UTC mapping years 0-99 to 1900-1999 */
+ var y=+m[1]-(+m[2]<=2?1:0),era=Math.floor(y/400),yoe=y-era*400;
+ var mp=(+m[2]+9)%12,doy=Math.floor((153*mp+2)/5)+(+m[3])-1;
+ var doe=yoe*365+Math.floor(yoe/4)-Math.floor(yoe/100)+doy;
+ var days=era*146097+doe-719468;
+ return ((days*24+(+m[4]))*60+(+m[5])-offMin)*60000+(+m[6])*1000;
+}
+function analyzeCsv(text,synthetic){
+ var out={error:null,synthetic:!!synthetic,accepted:[],rejected:[],warnings:[],n:0};
+ if(typeof text!=="string"||!text.trim()){out.error=msg("CSV فارغ.","CSV is empty.");return out;}
+ if(text.length>200000){out.error=msg("CSV أطول من 200000 حرف.","CSV longer than 200,000 characters.");return out;}
+ var lines=text.split(/\r?\n/);
+ if(lines.length&&lines[lines.length-1]==="")lines.pop();
+ if(!lines.length||lines[0]!==CSV_HEADER){
+  out.error=msg("الترويسة يجب أن تكون بالضبط: "+CSV_HEADER,"Header must be exactly: "+CSV_HEADER);return out;}
+ var dataLines=lines.slice(1);
+ if(dataLines.length>500){out.error=msg("أكثر من 500 صف بيانات (سقف صارم، بلا اقتطاع صامت).","More than 500 data rows (strict cap, no silent truncation).");return out;}
+ var seenTs=nullObj();
+ dataLines.forEach(function(line,idx){
+  var ln=idx+2;
+  function reject(ar,en){out.rejected.push({line:ln,raw:line,ar:ar,en:en});}
+  if(line===""){reject("سطر فارغ","blank line");return;}
+  var f=line.split(",");
+  if(f.length!==5){reject("عدد حقول "+f.length+" لا 5","field count "+f.length+", not 5");return;}
+  for(var i=0;i<5;i++)if(f[i]!==f[i].trim()){reject("مسافات حول الحقل "+(i+1)+" (بلا تطبيع صامت)","spaces around field "+(i+1)+" (no silent normalization)");return;}
+  if(!validTimestamp(f[0])){reject("طابع زمني غير صالح «"+f[0]+"»","invalid timestamp '"+f[0]+"'");return;}
+  var instant=timestampInstant(f[0]);
+  if(seenTs[instant]){reject("طابع زمني مكرر (نفس اللحظة بعد تطبيع المنطقة الزمنية) «"+f[0]+"»","duplicate timestamp (same instant after timezone normalization) '"+f[0]+"'");return;}
+  if(!/^(0|[1-9]\d*)$/.test(f[1])||+f[1]<=0||+f[1]>10000000){reject("tokens يجب أن يكون عدداً صحيحاً موجباً «"+f[1]+"»","tokens must be a positive integer '"+f[1]+"'");return;}
+  if(!/^(0|[1-9]\d*)(\.\d+)?$/.test(f[2])||+f[2]<=0){reject("compile_ms يجب أن يكون عدداً موجباً «"+f[2]+"»","compile_ms must be a positive number '"+f[2]+"'");return;}
+  if(!isFin(+f[2])||+f[2]>10000000){reject("compile_ms يتجاوز السقف 10000000 أو غير منتهٍ «"+f[2]+"»","compile_ms exceeds the 10,000,000 cap or is non-finite '"+f[2]+"'");return;}
+  if(!/^(0|[1-9]\d*)$/.test(f[3])){reject("errors يجب أن يكون عدداً صحيحاً غير سالب «"+f[3]+"»","errors must be a non-negative integer '"+f[3]+"'");return;}
+  if(!isFin(+f[3])||+f[3]>1000000){reject("errors يتجاوز السقف 1000000 أو غير منتهٍ «"+f[3]+"»","errors exceeds the 1,000,000 cap or is non-finite '"+f[3]+"'");return;}
+  if(!/^(0|[1-9]\d*)$/.test(f[4])){reject("warnings يجب أن يكون عدداً صحيحاً غير سالب «"+f[4]+"»","warnings must be a non-negative integer '"+f[4]+"'");return;}
+  if(!isFin(+f[4])||+f[4]>1000000){reject("warnings يتجاوز السقف 1000000 أو غير منتهٍ «"+f[4]+"»","warnings exceeds the 1,000,000 cap or is non-finite '"+f[4]+"'");return;}
+  seenTs[instant]=1;
+  out.accepted.push({timestamp:f[0],tokens:+f[1],compileMs:+f[2],errors:+f[3],warnings:+f[4]});
+ });
+ if(!out.accepted.length){out.error=msg("لا صفوف مقبولة في CSV.","No accepted rows in CSV.");return out;}
+ var ys=out.accepted.map(function(r){return r.compileMs;}).sort(function(a,b){return a-b;});
+ var xs=out.accepted.map(function(r){return r.tokens;});
+ function pct(p){var rank=Math.ceil(p/100*ys.length);return ys[Math.max(0,rank-1)];}
+ out.n=out.accepted.length;
+ out.mean=ys.reduce(function(a,b){return a+b;},0)/ys.length;
+ out.p50=pct(50);out.p95=pct(95);out.min=ys[0];out.max=ys[ys.length-1];
+ out.totalTokens=xs.reduce(function(a,b){return a+b;},0);
+ out.totalErrors=out.accepted.reduce(function(a,r){return a+r.errors;},0);
+ out.totalWarnings=out.accepted.reduce(function(a,r){return a+r.warnings;},0);
+ out.errorsPer1000=out.totalTokens?1000*out.totalErrors/out.totalTokens:null;
+ out.slope=null;out.intercept=null;out.r2=null;
+ if(out.n>=2){
+  var mx=out.totalTokens/out.n,my=out.mean,sxy=0,sxx=0,syy=0;
+  out.accepted.forEach(function(r){sxy+=(r.tokens-mx)*(r.compileMs-my);
+   sxx+=(r.tokens-mx)*(r.tokens-mx);syy+=(r.compileMs-my)*(r.compileMs-my);});
+  if(sxx>0){out.slope=sxy/sxx;out.intercept=my-out.slope*mx;
+   out.r2=syy>0?(sxy*sxy)/(sxx*syy):null;
+   if(syy===0)out.warnings.push(msg("قيم compile_ms ثابتة: R² غير معرّفة (الميل صفر).","compile_ms is constant: R² is undefined (slope is zero)."));}
+  else out.warnings.push(msg("كل قيم tokens متساوية: الانحدار غير معرّف.","All tokens values equal: regression undefined."));
+ }else out.warnings.push(msg("صف واحد مقبول: الانحدار غير معرّف.","One accepted row: regression undefined."));
+ if(out.rejected.length)out.warnings.push(msg("صفوف مرفوضة: "+out.rejected.length+" (الأسباب في الجدول).","Rejected rows: "+out.rejected.length+" (reasons in table)."));
+ if(out.synthetic)out.warnings.push(msg("العيّنة اصطناعية موسومة SYNTHETIC — ليست قياس مترجم حقيقي.","Sample is labelled SYNTHETIC — not a real compiler measurement."));
+ return out;
+}
+
+/* ---------- computeAll ---------- */
+function computeAll(v){
+ var m1=lexSource(v.srcCode);
+ var m2=regexToNfa(v.regexPat,v.regexStr);
+ var m3=analyzeGrammar(v.grammar);
+ var m4=analyzeExpression(v.expr,v.vars);
+ var m5=checkTypes(v.typeCode);
+ var m6=genTac(v.tacAssign);
+ var m7=optimizeCode(v.optCode);
+ var m8=analyzeCfg(v.cfgEntry,v.cfgEdges,v.cfgDefUse);
+ var m9=allocateRegisters(v.ranges,v.regK);
+ var m10=analyzeCsv(v.csvText,v.csvText===SYNTHETIC_CSV);
+ m1.synthetic=(v.srcCode===DEFAULTS.srcCode);
+ m5.synthetic=(v.typeCode===DEFAULTS.typeCode);
+ m8.synthetic=(String(v.cfgEntry||"").trim()===DEFAULTS.cfgEntry&&v.cfgEdges===DEFAULTS.cfgEdges&&v.cfgDefUse===DEFAULTS.cfgDefUse);
+ var mods=[m1,m2,m3,m4,m5,m6,m7,m8,m9,m10],errors=[],warnings=[];
+ mods.forEach(function(m,i){
+  if(m.error)errors.push({mod:i+1,ar:m.error.ar,en:m.error.en});
+  (m.warnings||[]).forEach(function(w){warnings.push({mod:i+1,ar:w.ar,en:w.en});});
+ });
+ if(m1.diagnostics&&m1.diagnostics.length)
+  warnings.push({mod:1,ar:"تشخيصات معجمية: "+m1.diagnostics.length,en:"Lexer diagnostics: "+m1.diagnostics.length});
+ if(m5.errorCount)
+  warnings.push({mod:5,
+   ar:"أخطاء أنواع: "+m5.errorCount+(m5.synthetic?" (مقصودة في العيّنة الافتراضية للعرض)":""),
+   en:"Type errors: "+m5.errorCount+(m5.synthetic?" (intentional in the default sample)":"")});
+ var kpis=[
+  m1.error?null:m1.total,
+  m2.error?null:m2.states,
+  m2.error?null:m2.transitions.length,
+  m3.error?null:m3.conflicts.length,
+  m4.ast?m4.nodes:null,
+  isFin(m4.value)?m4.value:null,
+  m5.error?null:m5.errorCount,
+  m6.error?null:m6.count,
+  m7.error?null:m7.reduction,
+  m8.error?null:m8.domPairs,
+  m9.error?null:m9.spills.length,
+  m9.error?null:m9.maxClique,
+  m10.error?null:m10.p95,
+  isFin(m10.slope)?m10.slope:null
+ ];
+ kpis=kpis.map(function(x){return isFin(x)?x:null;});
+ return {m1:m1,m2:m2,m3:m3,m4:m4,m5:m5,m6:m6,m7:m7,m8:m8,m9:m9,m10:m10,
+  errors:errors,warnings:warnings,kpis:kpis};
+}
+/*PURE-END*/
+
+/* ---------- UI ---------- */
+var lang="ar",state={csvSynthetic:true},lastCompute=null,prevErrorCount=null,eventCount=0;
+function $(id){return document.getElementById(id);}
+function T(ar,en){return lang==="ar"?ar:en;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmt(v,dec){if(!isFin(v))return "—";
+ return v.toLocaleString("en-US",{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});}
+function row(ar,en,val){return '<div class="row"><span class="rl">'+esc(T(ar,en))+'</span><span class="rv">'+esc(val)+"</span></div>";}
+function table(headers,rows){
+ var h='<div class="tblwrap"><table><thead><tr>'+headers.map(function(x){return '<th scope="col">'+esc(T(x[0],x[1]))+"</th>";}).join("")+"</tr></thead><tbody>";
+ h+=rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+esc(c)+"</td>";}).join("")+"</tr>";}).join("");
+ return h+"</tbody></table></div>";
+}
+var KPI_META=[
+ ["رموز المحلّل المعجمي","Lexer tokens","tokens",0,100],
+ ["حالات NFA","NFA states","states",0,40],
+ ["انتقالات NFA","NFA transitions","transitions",0,60],
+ ["تعارضات LL(1)","LL(1) conflicts","conflicts",0,10],
+ ["عقد AST","AST nodes","nodes",0,40],
+ ["قيمة التعبير","Expression value","value",2,100],
+ ["أخطاء الأنواع","Type errors","errors",0,10],
+ ["تعليمات TAC","TAC instructions","instructions",0,20],
+ ["خفض التحسين","Optimization reduction","%",2,100],
+ ["أزواج هيمنة CFG","CFG dominator pairs","pairs",0,60],
+ ["انسكاب سجلّات","Register spills","spills",0,8],
+ ["أكبر زمرة (حد لوني)","Max clique (chromatic bound)","clique",0,10],
+ ["CSV زمن ترجمة p95","CSV compile p95","ms",1,100],
+ ["CSV ميل انحدار","CSV regression slope","ms/token",5,0.05]
+];
+var INPUT_IDS=["srcCode","regexPat","regexStr","grammar","expr","vars","typeCode","tacAssign","optCode","cfgEntry","cfgEdges","cfgDefUse","regK","ranges","csvText"];
+function readValues(){
+ var v={csvSynthetic:state.csvSynthetic};
+ INPUT_IDS.forEach(function(id){v[id]=$(id).value;});
+ return v;
+}
+function addEvent(ar,en){
+ eventCount++;
+ var time=new Date().toLocaleTimeString("en-GB");
+ var div=document.createElement("div");
+ div.innerHTML="<time>"+esc(time)+"</time>"+esc(T(ar,en));
+ var log=$("eventLog");log.insertBefore(div,log.firstChild);
+ while(log.children.length>30)log.removeChild(log.lastChild);
+ $("eventLive").textContent=T(ar,en);
+}
+function setBox(id,items){
+ var el=$(id);
+ if(!items||!items.length){el.className=el.className.replace(" show","");el.textContent="";return;}
+ if(el.className.indexOf("show")<0)el.className+=" show";
+ el.innerHTML=items.map(function(x){return esc(lang==="ar"?x.ar:x.en);}).join("<br>");
+}
+function moduleWarnings(c,n){
+ var w=(c["m"+n].warnings||[]).slice();
+ if(n===1){c.m1.diagnostics.slice(0,30).forEach(function(d){w.push(d);});
+  if(c.m1.diagnostics.length>30)w.push(msg("+"+(c.m1.diagnostics.length-30)+" تشخيصاً معجمياً إضافياً غير معروض.","+"+(c.m1.diagnostics.length-30)+" more lexer diagnostics not shown."));}
+ if(n===5&&c.m5.errorCount)w.push(msg(
+  "أخطاء أنواع: "+c.m5.errorCount+" — انظر الجدول"+(c.m5.synthetic?" (مقصودة في العيّنة الافتراضية).":"."),
+  "Type errors: "+c.m5.errorCount+" — see table"+(c.m5.synthetic?" (intentional in default sample).":".")));
+ return w;
+}
+function renderKpis(c){
+ $("kpiGrid").innerHTML=KPI_META.map(function(k,i){
+  var v=c.kpis[i],cap=k[4];
+  var pct=isFin(v)?Math.max(0,Math.min(100,100*Math.abs(v)/cap)):0;
+  var sat=isFin(v)&&Math.abs(v)>cap;
+  var neg=isFin(v)&&v<0;
+  var label=T(k[0],k[1]);
+  if(i===11&&!c.m9.error&&!c.m9.cliqueExact)
+   label+=T(" (حد أدنى جشع، n>24)"," (greedy lower bound, n>24)");
+  return '<div class="kpi"><div class="kl">'+esc(label)+'</div><div class="kv">'+fmt(v,k[3])+'</div>'+
+   '<div class="ku">'+esc(k[2])+" · "+esc(T("مقياس الشريط حتى ","bar scale to "))+cap+
+   (sat?esc(T(" · مشبع"," · saturated")):"")+(neg?esc(T(" · قيمة سالبة (الشريط بمقدارها)"," · negative value (bar shows magnitude)")):"")+'</div>'+
+   '<div class="bar"><div class="'+(neg?"neg":(sat?"sat":""))+'" style="width:'+pct+'%"></div></div></div>';
+ }).join("");
+}
+var canvasGen=0;
+function setupCanvas(cv,h){
+ var dpr=Math.min(1.5,window.devicePixelRatio||1);
+ var cache=cv._mzCache;
+ if(cache&&cache.h===h&&cache.gen===canvasGen&&cache.dpr===dpr)return cache;
+ var w=cv.clientWidth||600;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+ cv.style.height=h+"px";
+ var ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ cache={ctx:ctx,w:w,h:h,dpr:dpr,gen:canvasGen};
+ cv._mzCache=cache;
+ return cache;
+}
+function drawDashChart(c){
+ var cv=$("dashChart"),s=setupCanvas(cv,190),ctx=s.ctx;
+ ctx.clearRect(0,0,s.w,s.h);
+ var vals=[
+  [T("رموز","tokens"),c.m1.error?null:c.m1.total],
+  [T("حالات NFA","NFA states"),c.m2.error?null:c.m2.states],
+  [T("إنتاجات","productions"),c.m3.error?null:c.m3.productions.length],
+  [T("عقد AST","AST nodes"),c.m4.ast?c.m4.nodes:null],
+  [T("رموز جدول","symbols"),c.m5.error?null:c.m5.symbols.length],
+  [T("TAC","TAC"),c.m6.error?null:c.m6.count],
+  [T("بعد تحسين","optimized"),c.m7.error?null:c.m7.after],
+  [T("كتل CFG","CFG blocks"),c.m8.error?null:c.m8.blocks.length],
+  [T("حواف تداخل","interf. edges"),c.m9.error?null:c.m9.edges.length],
+  [T("صفوف CSV","CSV rows"),c.m10.error?null:c.m10.n]
+ ];
+ var max=1;vals.forEach(function(v){if(isFin(v[1]))max=Math.max(max,v[1]);});
+ var bw=s.w/vals.length,colors=["#34d399","#38bdf8","#a78bfa"];
+ ctx.font=(bw<54?"10px":"11px")+" system-ui";ctx.textAlign="center";
+ var bottom=bw<54?54:34;
+ vals.forEach(function(v,i){
+  var bh=isFin(v[1])?(s.h-bottom-24)*v[1]/max:0;
+  ctx.fillStyle=colors[i%3];
+  ctx.fillRect(i*bw+8,s.h-bottom-bh,Math.max(6,bw-16),bh);
+  ctx.fillStyle="#e8f4ff";
+  ctx.fillText(isFin(v[1])?String(v[1]):"—",i*bw+bw/2,s.h-bottom-6-bh);
+  ctx.fillStyle="#9db8d2";
+  if(bw<54){ctx.save();ctx.translate(Math.max(36,i*bw+bw/2),s.h-bottom+16);ctx.rotate(-0.5);
+   ctx.textAlign="right";ctx.fillText(v[0],0,0);ctx.restore();ctx.textAlign="center";}
+  else ctx.fillText(v[0],i*bw+bw/2,s.h-16);
+ });
+ ctx.fillStyle="#9db8d2";ctx.textAlign=lang==="ar"?"right":"left";
+ ctx.fillText(T("أحجام مخرجات الأقسام العشرة (محسوبة حية)","Ten module output sizes (live computed)"),lang==="ar"?s.w-8:8,16);
+}
+function drawCsvChart(c){
+ var cv=$("chart10"),s=setupCanvas(cv,190),ctx=s.ctx;
+ ctx.clearRect(0,0,s.w,s.h);
+ ctx.font="11px system-ui";ctx.fillStyle="#9db8d2";
+ if(c.m10.error||!c.m10.accepted.length){
+  ctx.fillText(T("لا بيانات CSV مقبولة للرسم","No accepted CSV data to plot"),12,24);return;}
+ var rows=c.m10.accepted;
+ var maxX=Math.max.apply(null,rows.map(function(r){return r.tokens;}));
+ var maxY=Math.max.apply(null,rows.map(function(r){return r.compileMs;}))*1.1;
+ var pad=38;
+ function X(x){return pad+(s.w-pad-14)*x/maxX;}
+ function Y(y){return s.h-30-(s.h-56)*y/maxY;}
+ ctx.strokeStyle="rgba(56,189,248,.4)";ctx.beginPath();
+ ctx.moveTo(pad,12);ctx.lineTo(pad,s.h-30);ctx.lineTo(s.w-10,s.h-30);ctx.stroke();
+ if(isFin(c.m10.slope)){ctx.strokeStyle="#a78bfa";ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(X(0),Y(Math.max(0,c.m10.intercept)));
+  ctx.lineTo(X(maxX),Y(c.m10.intercept+c.m10.slope*maxX));ctx.stroke();ctx.lineWidth=1;}
+ ctx.fillStyle="#34d399";
+ rows.forEach(function(r){ctx.beginPath();ctx.arc(X(r.tokens),Y(r.compileMs),4,0,7);ctx.fill();});
+ ctx.fillStyle="#9db8d2";ctx.textAlign="left";
+ ctx.fillText("tokens →",s.w-70,s.h-12);
+ ctx.fillText("compile_ms",8,16);
+ ctx.fillText("max "+fmt(maxX,0)+" / "+fmt(maxY/1.1,1)+" ms",82,16);
+}
+
+function renderModules(c){
+ /* M1 */
+ $("res1").innerHTML=
+  row("إجمالي الرموز","Total tokens",fmt(c.m1.error?null:c.m1.total))+
+  row("كلمات مفتاحية","Keywords",fmt(c.m1.counts.keyword))+
+  row("معرّفات (فريدة)","Identifiers (unique)",fmt(c.m1.counts.identifier)+" ("+fmt(c.m1.uniqueIdentifiers)+")")+
+  row("أعداد","Numbers",fmt(c.m1.counts.number))+
+  row("سلاسل","Strings",fmt(c.m1.counts.string))+
+  row("مشغّلات","Operators",fmt(c.m1.counts.operator))+
+  row("فواصل","Punctuation",fmt(c.m1.counts.punctuation))+
+  row("تعليقات (لا تُرمَّز)","Comments (not tokenized)",fmt(c.m1.comments))+
+  row("تشخيصات","Diagnostics",fmt(c.m1.diagnostics.length));
+ $("extra1").innerHTML=c.m1.tokens.length?table(
+  [["#","#"],["النوع","Type"],["المعجم","Lexeme"],["سطر:عمود","Line:col"]],
+  c.m1.tokens.slice(0,80).map(function(t,i){return [i+1,t.type,t.lexeme,t.line+":"+t.col];}))+
+  (c.m1.tokens.length>80?'<p class="small">'+esc(T("يُعرض أول 80 رمزاً من ","Showing first 80 of "))+c.m1.tokens.length+"</p>":""):"";
+ /* M2 */
+ $("res2").innerHTML=
+  row("حالات NFA","NFA states",fmt(c.m2.error?null:c.m2.states))+
+  row("انتقالات","Transitions",fmt(c.m2.error?null:c.m2.transitions.length))+
+  row("انتقالات ε","ε-transitions",fmt(c.m2.error?null:c.m2.epsilon))+
+  row("النتيجة","Verdict",c.m2.error?"—":(c.m2.accept?T("مقبول ✓","ACCEPT ✓"):T("مرفوض ✗","REJECT ✗")))+
+  row("حروف مستهلكة","Characters consumed",fmt(c.m2.error?null:c.m2.consumed))+
+  row("مجموعات جزئية مميزة","Distinct subsets visited",fmt(c.m2.error?null:c.m2.subsets));
+ $("extra2").innerHTML=c.m2.error?"":table(
+  [["خطوة","Step"],["حرف","Char"],["مجموعة الحالات (إغلاق ε)","State set (ε-closure)"]],
+  c.m2.trace.map(function(t){return [t.step,t.ch||"—","{"+t.states.join(", ")+"}"];}))+
+  '<pre class="code">'+esc(c.m2.transitions.map(function(t){
+   return "q"+t.from+" --"+t.label+"--> q"+t.to;}).join("\n"))+"</pre>";
+ /* M3 */
+ $("res3").innerHTML=
+  row("إنتاجات","Productions",fmt(c.m3.error?null:c.m3.productions.length))+
+  row("غير طرفيات","Nonterminals",fmt(c.m3.error?null:c.m3.nonterminals.length))+
+  row("طرفيات","Terminals",fmt(c.m3.error?null:c.m3.terminals.length))+
+  row("تعارضات LL(1)","LL(1) conflicts",fmt(c.m3.error?null:c.m3.conflicts.length))+
+  row("LL(1)؟","Is LL(1)?",c.m3.error?"—":(c.m3.isLL1?T("نعم ✓","Yes ✓"):T("لا ✗","No ✗")))+
+  row("FIRST("+ (c.m3.start||"S") +")","FIRST("+(c.m3.start||"S")+")",
+   c.m3.error?"—":"{"+c.m3.first[c.m3.start].join(", ")+"}");
+ $("extra3").innerHTML=c.m3.error?"":table(
+  [["غير طرفي","Nonterminal"],["nullable","Nullable"],["FIRST","FIRST"],["FOLLOW","FOLLOW"]],
+  c.m3.nonterminals.map(function(a){return [a,c.m3.nullable[a]?"yes":"no",
+   "{"+c.m3.first[a].join(", ")+"}","{"+c.m3.follow[a].join(", ")+"}"];}))+
+  '<pre class="code">'+esc(c.m3.productions.map(function(p){
+   return p.id+". "+p.lhs+" -> "+(p.rhs.length?p.rhs.join(" "):"eps");}).join("\n"))+"</pre>"+
+  (c.m3.conflicts.length?'<pre class="code">'+esc(c.m3.conflicts.map(function(x){
+   return "CONFLICT M["+x.nt+", "+x.terminal+"] = productions "+x.productions.join(", ");}).join("\n"))+"</pre>":"");
+ /* M4 */
+ $("res4").innerHTML=
+  row("عقد AST","AST nodes",fmt(c.m4.ast?c.m4.nodes:null))+
+  row("عمق AST","AST depth",fmt(c.m4.ast?c.m4.depth:null))+
+  row("القيمة","Value",fmt(c.m4.value,4))+
+  row("متغيرات مستخدمة","Variables used",c.m4.usedVars.join(", ")||"—")+
+  row("لاحقي (postfix)","Postfix",c.m4.postfix.join(" ")||"—");
+ $("extra4").innerHTML=c.m4.ast?'<pre class="code">'+esc(renderAst(c.m4.ast,0))+"</pre>":"";
+ /* M5 */
+ $("res5").innerHTML=
+  row("عبارات","Statements",fmt(c.m5.error?null:c.m5.statements))+
+  row("تصريحات","Declarations",fmt(c.m5.error?null:c.m5.declarations))+
+  row("إسنادات","Assignments",fmt(c.m5.error?null:c.m5.assignments))+
+  row("رموز بالجدول","Symbols in table",fmt(c.m5.error?null:c.m5.symbols.length))+
+  row("أقصى عمق نطاق","Max scope depth",fmt(c.m5.error?null:c.m5.maxDepth))+
+  row("أخطاء أنواع","Type errors",fmt(c.m5.error?null:c.m5.errorCount));
+ $("extra5").innerHTML=(c.m5.symbols.length?table(
+  [["الاسم","Name"],["النوع","Type"],["النطاق","Scope"],["السطر","Line"]],
+  c.m5.symbols.map(function(s){return [s.name,s.type,s.scope,s.line];})):"")+
+  (c.m5.errors.length?'<pre class="code">'+esc(c.m5.errors.map(function(e){
+   return lang==="ar"?e.ar:e.en;}).join("\n"))+"</pre>":"");
+ /* M6 */
+ $("res6").innerHTML=
+  row("تعليمات TAC","TAC instructions",fmt(c.m6.error?null:c.m6.count))+
+  row("مؤقتات","Temporaries",fmt(c.m6.error?null:c.m6.temps))+
+  row("الوجهة","Destination",c.m6.dst||"—");
+ $("extra6").innerHTML=c.m6.error?"":'<pre class="code">'+esc(c.m6.instructions.join("\n"))+"</pre>"+
+  table([["op","op"],["arg1","arg1"],["arg2","arg2"],["result","result"]],
+   c.m6.quads.map(function(q){return [q.op,q.arg1,q.arg2,q.result];}));
+ /* M7 */
+ $("res7").innerHTML=
+  row("قبل","Before",fmt(c.m7.error?null:c.m7.before))+
+  row("بعد","After",fmt(c.m7.error?null:c.m7.after))+
+  row("الخفض %","Reduction %",fmt(c.m7.error?null:c.m7.reduction,2)+"%")+
+  row("طيّ ثوابت","Constant folds",fmt(c.m7.transforms.fold))+
+  row("نشر","Propagations",fmt(c.m7.transforms.propagate))+
+  row("هويات","Identities",fmt(c.m7.transforms.identity))+
+  row("حذف ميت","Dead eliminated",fmt(c.m7.transforms.dead));
+ $("extra7").innerHTML=c.m7.error?"":'<pre class="code">'+esc(c.m7.lines.join("\n"))+"</pre>";
+ /* M8 */
+ $("res8").innerHTML=
+  row("كتل","Blocks",fmt(c.m8.error?null:c.m8.blocks.length))+
+  row("حواف","Edges",fmt(c.m8.error?null:c.m8.edgeCount))+
+  row("قابلة للوصول","Reachable",fmt(c.m8.error?null:c.m8.reachable.length))+
+  row("غير قابلة للوصول","Unreachable",c.m8.error?"—":(c.m8.unreachable.join(", ")||"0"))+
+  row("أزواج هيمنة Σ|Dom|","Dominator pairs Σ|Dom|",fmt(c.m8.error?null:c.m8.domPairs))+
+  row("حواف خلفية (حلقات)","Back edges (loops)",fmt(c.m8.error?null:c.m8.backEdges));
+ $("extra8").innerHTML=c.m8.error?"":table(
+  [["كتلة","Block"],["Dom","Dom"],["idom","idom"],["LiveIn","LiveIn"],["LiveOut","LiveOut"]],
+  c.m8.blocks.map(function(b){return [b,
+   c.m8.dom[b]?"{"+c.m8.dom[b].join(", ")+"}":T("غير قابلة للوصول","unreachable"),
+   c.m8.idom[b]||"—",
+   "{"+c.m8.liveIn[b].join(", ")+"}","{"+c.m8.liveOut[b].join(", ")+"}"];}));
+ /* M9 */
+ $("res9").innerHTML=
+  row("متغيرات","Variables",fmt(c.m9.error?null:c.m9.names.length))+
+  row("حواف تداخل","Interference edges",fmt(c.m9.error?null:c.m9.edges.length))+
+  row("K سجلّات","Registers K",fmt(c.m9.error?null:c.m9.K))+
+  row("ألوان مستخدمة","Colors used",fmt(c.m9.error?null:c.m9.colorsUsed))+
+  row("انسكاب","Spills",c.m9.error?"—":(c.m9.spills.length+" ("+(c.m9.spills.join(", ")||"—")+")"))+
+  row("أكبر زمرة ω(G)","Max clique ω(G)",fmt(c.m9.error?null:c.m9.maxClique)+
+   (c.m9.error?"":(c.m9.cliqueExact?T(" (دقيقة)"," (exact)"):T(" (حد أدنى جشع)"," (greedy bound)"))))+
+  row("ترتيب التبسيط","Simplify order",c.m9.error?"—":c.m9.simplifyOrder.join(" → ")+
+   (c.m9.simplifyOrder.some(function(x){return x.indexOf("*")>=0;})?T("  (* = مرشح انسكاب)","  (* = spill candidate)"):""));
+ $("extra9").innerHTML=c.m9.error?"":table(
+  [["متغير","Variable"],["المدى","Range"],["درجة","Degree"],["التخصيص","Allocation"]],
+  c.m9.names.map(function(n){return [n,c.m9.ranges[n].lo+"-"+c.m9.ranges[n].hi,c.m9.degree[n],
+   c.m9.assign[n]===null?T("انسكاب (ذاكرة)","SPILL (memory)"):"R"+c.m9.assign[n]];}));
+ /* M10 */
+ $("res10").innerHTML=
+  row("صفوف مقبولة","Accepted rows",fmt(c.m10.error?null:c.m10.n))+
+  row("صفوف مرفوضة","Rejected rows",fmt(c.m10.rejected.length))+
+  row("متوسط compile_ms","Mean compile_ms",fmt(c.m10.error?null:c.m10.mean,3))+
+  row("p50","p50",fmt(c.m10.error?null:c.m10.p50,1)+" ms")+
+  row("p95","p95",fmt(c.m10.error?null:c.m10.p95,1)+" ms")+
+  row("أدنى/أقصى","Min/max",c.m10.error?"—":fmt(c.m10.min,1)+" / "+fmt(c.m10.max,1)+" ms")+
+  row("إجمالي رموز","Total tokens",fmt(c.m10.error?null:c.m10.totalTokens))+
+  row("أخطاء/1000 رمز","Errors/1000 tokens",fmt(c.m10.error?null:c.m10.errorsPer1000,3))+
+  row("ميل الانحدار","Regression slope",fmt(c.m10.slope,5)+" ms/token")+
+  row("مقطع/R²","Intercept / R²",c.m10.error?"—":fmt(c.m10.intercept,3)+" / "+fmt(c.m10.r2,4));
+ $("extra10").innerHTML=c.m10.rejected.length?table(
+  [["سطر","Line"],["سبب الرفض","Rejection reason"],["النص","Raw"]],
+  c.m10.rejected.slice(0,30).map(function(r){return [r.line,lang==="ar"?r.ar:r.en,r.raw];}))+
+  (c.m10.rejected.length>30?'<p class="small">+'+(c.m10.rejected.length-30)+" "+
+   esc(T("صفاً مرفوضاً إضافياً غير معروض","more rejected rows not shown"))+"</p>":""):"";
+}
+function renderModel(){
+ var eqs=[
+  "Lexer: longest-match operators; keywords vs identifiers by table lookup.",
+  "Thompson NFA: |E| states O(|regex|); simulation O(|input| · |transitions|) with ε-closure.",
+  "FIRST/FOLLOW: least fixed point iteration; LL(1) table M[A,a] from FIRST(α) and FOLLOW(A) when α ⇒* ε.",
+  "Pratt parsing: binding powers ^ > unary − > * / % > + −; ^ right-associative; postfix = post-order.",
+  "Type rules: assignable(int→float) only widening; int/int = int; comparisons → bool; string+string = string.",
+  "TAC: one operator per instruction; quadruple (op, arg1, arg2, result).",
+  "Optimization: folding + propagation + identities (x+0, 0+x, x−0, x*1, 1*x, x/1, x^1, −−x) + dead-code elimination of provably total RHS only (trapping /, %, ^, sqrt, free-variable reads kept live) to a fixed point; reduction% = 100(before−after)/before.",
+  "Dominators: Dom(entry)={entry}, Dom(n)={n} ∪ ⋂ Dom(preds). Liveness: LiveIn = use ∪ (LiveOut \\ def), LiveOut = ⋃ LiveIn(succ).",
+  "Register allocation: interference = intersecting live ranges; Chaitin simplify (degree<K) / select; χ(G) ≥ ω(G).",
+  "CSV: nearest-rank percentile rank=⌈p/100·n⌉; OLS slope = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²."
+ ];
+ var refs=[
+  "Aho, Lam, Sethi, Ullman — Compilers: Principles, Techniques, and Tools (Dragon Book), 2nd ed.",
+  "Cooper & Torczon — Engineering a Compiler, 3rd ed.",
+  "Thompson, K. (1968) — Programming Techniques: Regular expression search algorithm, CACM 11(6).",
+  "Pratt, V. (1973) — Top down operator precedence, POPL.",
+  "Chaitin, G. J. (1982) — Register allocation & spilling via graph coloring, SIGPLAN Notices 17(6).",
+  "Muchnick, S. — Advanced Compiler Design and Implementation."
+ ];
+ var limitsAr="كل النماذج تعليمية مبسّطة موسومة: لغة مصغّرة واحدة، مجموعة regex فرعية، قواعد برموز مفصولة بمسافات، أنواع بلا دوال/مصفوفات، TAC لعبارة واحدة، تحسين لإسنادات نقية، هيمنة/حيوية على مستوى الكتلة، مدى حياة فاصلة واحدة لكل متغير. العيّنات الافتراضية (كود المصدر، كود الأنواع، CFG، CSV) اصطناعية موسومة SYNTHETIC وليست قياسات مترجم حقيقي. لا يُنفَّذ أي كود مستخدم: التقييم بشجرة AST مكتوبة يدوياً بلا eval.";
+ var limitsEn="All models are labelled educational simplifications: one mini-language, a regex subset, space-separated grammar symbols, types without functions/arrays, single-statement TAC, pure-assignment optimization, block-level dominators/liveness, one interval live range per variable. Default samples (source code, type-checking code, CFG, CSV) are labelled SYNTHETIC and are not real compiler measurements. No user code is executed: evaluation walks a hand-written AST, never eval.";
+ $("modelBody").innerHTML=
+  "<h3>"+esc(T("المعادلات","Equations"))+'</h3><pre class="code">'+esc(eqs.join("\n"))+"</pre>"+
+  "<h3>"+esc(T("المراجع","References"))+"</h3><ul>"+refs.map(function(r){return "<li>"+esc(r)+"</li>";}).join("")+"</ul>"+
+  '<div class="limit">'+esc(T(limitsAr,limitsEn))+"</div>";
+}
+function recompute(logChange){
+ var v=readValues(),c=computeAll(v);lastCompute=c;
+ renderKpis(c);renderModules(c);drawDashChart(c);drawCsvChart(c);
+ for(var n=1;n<=10;n++){
+  setBox("err"+n,c["m"+n].error?[c["m"+n].error]:[]);
+  setBox("warn"+n,moduleWarnings(c,n));
+ }
+ setBox("globalErr",c.errors.map(function(e){return msg("قسم "+e.mod+": "+e.ar,"Module "+e.mod+": "+e.en);}));
+ setBox("globalWarn",c.warnings.map(function(w){return msg("قسم "+w.mod+": "+w.ar,"Module "+w.mod+": "+w.en);}));
+ function synthTag(id,isSynth){var el=$(id);if(!el)return;
+  el.textContent=isSynth?"SYNTHETIC / اصطناعي":T("بيانات مستخدم","USER DATA");
+  el.className="tag"+(isSynth?"":" ok");}
+ synthTag("srcSynthTag",c.m1.synthetic);
+ synthTag("typeSynthTag",c.m5.synthetic);
+ synthTag("cfgSynthTag",c.m8.synthetic);
+ synthTag("csvSynthTag",c.m10.synthetic);
+ state.csvSynthetic=c.m10.synthetic;
+ var MOD_INPUTS={1:["srcCode"],2:["regexPat","regexStr"],3:["grammar"],4:["expr","vars"],
+  5:["typeCode"],6:["tacAssign"],7:["optCode"],8:["cfgEntry","cfgEdges","cfgDefUse"],
+  9:["regK","ranges"],10:["csvText"]};
+ for(var mn=1;mn<=10;mn++){(function(n){
+  MOD_INPUTS[n].forEach(function(id){var el=$(id);if(!el)return;
+   if(c["m"+n].error){el.setAttribute("aria-invalid","true");el.setAttribute("aria-describedby","err"+n);}
+   else{el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");}});
+ })(mn);}
+ $("exportStatus").textContent="";
+ if(prevErrorCount!==null&&c.errors.length!==prevErrorCount&&logChange){
+  if(c.errors.length)addEvent("ظهرت أخطاء تحقق: "+c.errors.length+" — التصدير ممنوع حتى الإصلاح.",
+   "Validation errors appeared: "+c.errors.length+" — export blocked until fixed.");
+  else addEvent("زالت كل أخطاء التحقق — التصدير متاح.","All validation errors cleared — export available.");
+ }
+ prevErrorCount=c.errors.length;
+ return c;
+}
+
+function exportObject(){
+ var c=lastCompute,v=readValues(),kpis={};
+ KPI_META.forEach(function(k,i){var lbl=k[1]+((i===11&&!c.m9.error&&!c.m9.cliqueExact)?" (greedy lower bound, n>24)":"");kpis["kpi"+(i+1)+"_"+lbl]={value:c.kpis[i],unit:k[2]};});
+ return {
+  lab:"LAB 76 — Compiler Design & Programming Languages Engineering Lab",
+  developer:"المطور مرتضى / Developer Mortada",
+  platform:"MURTAZA ENGINEERING & TECHNOLOGY LABS",
+  lang:lang,exportedAt:new Date().toISOString(),
+  synthetic:{sourceSample:c.m1.synthetic,typeSample:c.m5.synthetic,cfgSample:c.m8.synthetic,csvSample:c.m10.synthetic},
+  inputs:v,kpis:kpis,
+  errors:c.errors,warnings:c.warnings,
+  modules:{
+   m1Lexer:{total:c.m1.total,counts:c.m1.counts,comments:c.m1.comments,diagnostics:c.m1.diagnostics},
+   m2Nfa:{states:c.m2.states,transitions:c.m2.transitions.length,epsilon:c.m2.epsilon,accept:c.m2.accept,trace:c.m2.trace},
+   m3Grammar:{productions:c.m3.productions,nullable:c.m3.nullable,first:c.m3.first,follow:c.m3.follow,conflicts:c.m3.conflicts,isLL1:c.m3.isLL1},
+   m4Expression:{nodes:c.m4.nodes,depth:c.m4.depth,value:c.m4.value,postfix:c.m4.postfix,vars:c.m4.vars},
+   m5Types:{symbols:c.m5.symbols,errorCount:c.m5.errorCount,errors:c.m5.errors},
+   m6Tac:{instructions:c.m6.instructions,quads:c.m6.quads,temps:c.m6.temps},
+   m7Optimization:{before:c.m7.before,after:c.m7.after,reduction:c.m7.reduction,lines:c.m7.lines,transforms:c.m7.transforms},
+   m8Cfg:{blocks:c.m8.blocks,dom:c.m8.dom,idom:c.m8.idom,liveIn:c.m8.liveIn,liveOut:c.m8.liveOut,unreachable:c.m8.unreachable,domPairs:c.m8.domPairs},
+   m9Registers:{assign:c.m9.assign,spills:c.m9.spills,maxClique:c.m9.maxClique,cliqueExact:c.m9.cliqueExact,edges:c.m9.edges},
+   m10Csv:{synthetic:c.m10.synthetic,n:c.m10.n,rejected:c.m10.rejected,mean:c.m10.mean,p50:c.m10.p50,p95:c.m10.p95,
+    slope:c.m10.slope,intercept:c.m10.intercept,r2:c.m10.r2,totalTokens:c.m10.totalTokens}
+  }
+ };
+}
+function download(name,text,type){
+ var blob=new Blob([text],{type:type}),url=URL.createObjectURL(blob);
+ var a=document.createElement("a");a.href=url;a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url);},2000);
+}
+function doExport(kind){
+ var c=lastCompute||recompute(false);
+ if(c.errors.length){
+  var reason=c.errors.map(function(e){return T("قسم ","Module ")+e.mod+": "+(lang==="ar"?e.ar:e.en);}).join(" · ");
+  $("exportStatus").textContent=T("التصدير ممنوع: ","Export blocked: ")+reason;
+  addEvent("مُنع التصدير لوجود أخطاء تحقق.","Export blocked due to validation errors.");
+  return;
+ }
+ var obj=exportObject();
+ if(kind==="json"){
+  download("lab76-compiler-results.json",JSON.stringify(obj,null,2),"application/json");
+ }else{
+  function q(x){var s=String(x===null||x===undefined?"":x);
+   return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  var lines=["section,key,value,unit"];
+  lines.push(["lab","name",q(obj.lab),""].join(","));
+  lines.push(["lab","developer",q(obj.developer),""].join(","));
+  lines.push(["lab","lang",lang,""].join(","));
+  lines.push(["lab","source_synthetic",c.m1.synthetic,""].join(","));
+  lines.push(["lab","type_synthetic",c.m5.synthetic,""].join(","));
+  lines.push(["lab","cfg_synthetic",c.m8.synthetic,""].join(","));
+  lines.push(["lab","csv_synthetic",c.m10.synthetic,""].join(","));
+  Object.keys(obj.kpis).forEach(function(k){
+   lines.push(["kpi",q(k),q(obj.kpis[k].value),q(obj.kpis[k].unit)].join(","));});
+  lines.push(["module","lexer_tokens",c.m1.total,"tokens"].join(","));
+  lines.push(["module","nfa_accept",c.m2.accept?1:0,"1=yes"].join(","));
+  lines.push(["module","ll1_conflicts",c.m3.conflicts.length,"conflicts"].join(","));
+  lines.push(["module","type_errors",c.m5.errorCount,"errors"].join(","));
+  lines.push(["module","optimization_before_after",q(c.m7.before+"->"+c.m7.after),"instructions"].join(","));
+  lines.push(["module","cfg_unreachable",q(c.m8.unreachable.join(" ")),"blocks"].join(","));
+  lines.push(["module","register_spills",q(c.m9.spills.join(" ")),"variables"].join(","));
+  lines.push(["module","csv_accepted_rejected",q(c.m10.n+"/"+c.m10.rejected.length),"rows"].join(","));
+  download("lab76-compiler-results.csv",lines.join("\n")+"\n","text/csv");
+ }
+ $("exportStatus").textContent=T("تم تصدير "+kind.toUpperCase()+" بنجاح.","Exported "+kind.toUpperCase()+" successfully.");
+ addEvent("تم تصدير النتائج "+kind.toUpperCase()+".","Results exported as "+kind.toUpperCase()+".");
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(function(el){
+  el.textContent=lang==="ar"?el.getAttribute("data-ar"):el.getAttribute("data-en");});
+ document.querySelectorAll("[data-aria-ar]").forEach(function(el){
+  el.setAttribute("aria-label",lang==="ar"?el.getAttribute("data-aria-ar"):el.getAttribute("data-aria-en"));});
+ var btn=$("langBtn");
+ btn.textContent=lang==="ar"?"English":"العربية";
+ btn.lang=lang==="ar"?"en":"ar";
+ btn.setAttribute("aria-label",lang==="ar"?"Switch language to English":"بدّل اللغة إلى العربية");
+ renderModel();renderSabounaChrome();recompute(false);
+}
+/* ---------- Sabouna AI ---------- */
+var sabHistory=[],sabGreeted=false;
+function sabAdd(text,who){
+ var d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+ return d;
+}
+function kpiText(i){
+ var c=lastCompute,k=KPI_META[i];
+ var label=T(k[0],k[1]);
+ if(i===11&&c&&!c.m9.error&&!c.m9.cliqueExact)
+  label+=T(" (حد أدنى جشع، n>24)"," (greedy lower bound, n>24)");
+ return label+": "+fmt(c?c.kpis[i]:null,k[3])+" "+k[2];
+}
+function sabLocal(q){
+ var s=q.toLowerCase(),c=lastCompute;
+ function modErr(n){var m=c&&c["m"+n];
+  return (m&&m.error)?T("قسم "+n+" فيه خطأ الآن: ","Module "+n+" currently has an error: ")+
+   (lang==="ar"?m.error.ar:m.error.en):null;}
+ function has(){for(var i=0;i<arguments.length;i++)if(s.indexOf(arguments[i])>=0)return true;return false;}
+ if(has("اسمك","من انت","من أنت","your name","who are you"))
+  return T("اسمي صابونة AI.","My name is Sabouna AI.");
+ if(has("من صنعك","من طورك","من عملك","who made you","who developed","developer","المطور"))
+  return T("صنعني المطور مرتضى / Developer Mortada.","I was made by Developer Mortada / المطور مرتضى.");
+ if(has("مرحبا","سلام","hello","hi ")||s==="hi")
+  return T("أهلاً! أنا صابونة AI. اسألني عن مؤشرات المختبر الحية أو أي قسم: محلّل معجمي، NFA، LL(1)، AST، أنواع، TAC، تحسين، CFG، سجلّات، CSV.",
+   "Hi! I am Sabouna AI. Ask me about the live lab KPIs or any module: lexer, NFA, LL(1), AST, types, TAC, optimization, CFG, registers, CSV.");
+ if(has("كيف استخدم","كيف أستخدم","طريقة الاستخدام","how to use","how do i use"))
+  return T("عدّل أي مدخل في الأقسام العشرة وستتحدث لوحة 14 مؤشراً فوراً. في قسم CSV الصق بيانات بالترويسة الدقيقة أو ارفع ملفاً أو استعد العيّنة الاصطناعية، ثم صدّر CSV/JSON من اللوحة. بدّل اللغة بالزر العلوي.",
+   "Edit any input in the ten modules and the 14-KPI dashboard updates instantly. In the CSV module paste data with the exact header, upload a file, or restore the synthetic sample, then export CSV/JSON from the dashboard. Toggle language with the top button.");
+ if(has("مؤشرات","لوحة التحكم","kpi","dashboard")){
+  var dash=KPI_META.map(function(_,i){return "• "+kpiText(i);}).join("\n");
+  if(c&&c.errors.length)dash+="\n"+c.errors.map(function(e){
+   return T("خطأ قسم ","Module error ")+e.mod+": "+(lang==="ar"?e.ar:e.en);}).join("\n");
+  return dash;}
+ if(has("محلل","معجمي","lexer","token","رمز")&&s.indexOf("جدول")<0){var e1=modErr(1);if(e1)return e1;
+  return kpiText(0)+"\n"+T("كلمات مفتاحية ","Keywords ")+c.m1.counts.keyword+
+   T("، معرّفات "," · identifiers ")+c.m1.counts.identifier+
+   T("، تعليقات "," · comments ")+c.m1.comments+
+   T("، تشخيصات "," · diagnostics ")+c.m1.diagnostics.length;}
+ if(has("nfa","regex","نمطي","thompson","تعبير نمطي")){var e2=modErr(2);if(e2)return e2;
+  return kpiText(1)+"\n"+kpiText(2)+"\n"+T("النتيجة: ","Verdict: ")+
+   (c.m2.accept?T("مقبول ✓","ACCEPT ✓"):T("مرفوض ✗","REJECT ✗"));}
+ if(has("first","follow","ll(1)","ll1","قواعد","grammar")){var e3=modErr(3);if(e3)return e3;
+  return kpiText(3)+"\n"+T("إنتاجات: ","Productions: ")+c.m3.productions.length+
+   " · FIRST("+(c.m3.start||"S")+")={"+(c.m3.first[c.m3.start]||[]).join(", ")+"}";}
+ if(has("ast","تعبير","expression","pratt","postfix")){
+  var e4=modErr(4);
+  if(e4)return e4+(c.m4.ast?"\n"+kpiText(4)+"\npostfix: "+c.m4.postfix.join(" "):"");
+  return kpiText(4)+"\n"+kpiText(5)+"\npostfix: "+c.m4.postfix.join(" ");}
+ if(has("أنواع","انواع","type","جدول الرموز","جدول رموز","الرموز","رمز جدول","symbol")){
+  var e5=modErr(5);if(e5)return e5;
+  return kpiText(6)+"\n"+T("رموز بالجدول: ","Symbols: ")+c.m5.symbols.length+
+   (c.m5.synthetic?T(" (أخطاء العيّنة الافتراضية مقصودة للعرض)"," (default sample errors are intentional)"):"");}
+ if(has("tac","ثلاثي","رباعيات","quadruple","three-address")){var e6=modErr(6);if(e6)return e6;
+  return kpiText(7)+"\n"+c.m6.instructions.join("\n");}
+ if(has("تحسين","optim","طي","dead code","ميت")){var e7=modErr(7);if(e7)return e7;
+  return kpiText(8)+"\n"+c.m7.before+" → "+c.m7.after+"\n"+c.m7.lines.join("\n");}
+ if(has("cfg","هيمنة","dominator","حيوية","liveness","تدفق")){var e8=modErr(8);if(e8)return e8;
+  return kpiText(9)+"\n"+T("غير قابلة للوصول: ","Unreachable: ")+
+   (c.m8.unreachable.join(", ")||"0")+T(" · حواف خلفية: "," · back edges: ")+c.m8.backEdges;}
+ if(has("سجل","register","تلوين","coloring","انسكاب","spill","chaitin")){
+  var e9=modErr(9);if(e9)return e9;
+  return kpiText(10)+"\n"+kpiText(11)+
+   (c.m9.cliqueExact?"":T(" (حد أدنى جشع لأن n>24، لا زمرة دقيقة)"," (greedy lower bound since n>24, not exact)"))+
+   "\n"+T("ألوان مستخدمة: ","Colors used: ")+c.m9.colorsUsed;}
+ if(has("csv","p95","انحدار","regression")){var e10=modErr(10);if(e10)return e10;
+  return kpiText(12)+"\n"+kpiText(13)+"\n"+T("مقبول/مرفوض: ","Accepted/rejected: ")+
+   c.m10.n+"/"+c.m10.rejected.length+(c.m10.synthetic?" · SYNTHETIC":"");}
+ if(has("تصدير","export"))
+  return c.errors.length?
+   T("التصدير ممنوع الآن لوجود أخطاء تحقق — أصلحها أولاً.","Export is currently blocked by validation errors — fix them first."):
+   T("التصدير جاهز: زرا CSV وJSON في لوحة التحكم.","Export is ready: CSV and JSON buttons on the dashboard.");
+ if(has("مختبر","lab 76","compiler","مترجم"))
+  return T("LAB 76 مختبر هندسة تصميم المترجمات ولغات البرمجة من MURTAZA ENGINEERING & TECHNOLOGY LABS — عشرة أقسام حية ولوحة 14 مؤشراً، نماذج تعليمية موسومة وعيّنات اصطناعية موسومة. المطور مرتضى / Developer Mortada.",
+   "LAB 76 is the Compiler Design & Programming Languages Engineering Lab from MURTAZA ENGINEERING & TECHNOLOGY LABS — ten live modules, a 14-KPI dashboard, labelled educational models and labelled synthetic samples. المطور مرتضى / Developer Mortada.");
+ return null;
+}
+function askSabouna(){
+ var input=$("sabInput"),q=input.value.trim();
+ if(!q)return;
+ input.value="";sabAdd(q,"user");
+ var local=sabLocal(q);
+ if(local!==null){sabAdd(local,"bot");
+  sabHistory.push({role:"user",content:q},{role:"assistant",content:local});
+  sabHistory=sabHistory.slice(-10);return;}
+ var thinking=sabAdd(T("صابونة تفكّر…","Sabouna is thinking…"),"bot");
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},15000):null;
+ fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+  method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({message:q,project:"LAB 76 Compiler Design Lab",lang:lang,history:sabHistory.slice(-10)}),
+  signal:ctrl?ctrl.signal:undefined
+ }).then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
+ .then(function(res){
+  if(timer)clearTimeout(timer);
+  var reply=(res.j&&(res.j.reply||res.j.error))||null;
+  if(!reply)reply=T("صابونة غير متاحة حالياً للأسئلة العامة — جرّب سؤالاً عن مؤشرات المختبر وسأجيب محلياً من البيانات الحية.",
+   "Sabouna is currently unavailable for general questions — try asking about the lab KPIs and I will answer locally from live data.");
+  thinking.textContent=reply;
+  sabHistory.push({role:"user",content:q},{role:"assistant",content:reply});
+  sabHistory=sabHistory.slice(-10);
+ }).catch(function(){
+  if(timer)clearTimeout(timer);
+  thinking.textContent=T("تعذّر الوصول إلى صابونة للأسئلة العامة الآن (مهلة أو انقطاع) — أسئلة المختبر والمؤشرات تُجاب محلياً من البيانات الحية.",
+   "Could not reach Sabouna for general questions right now (timeout or connection lost) — lab and KPI questions are answered locally from live data.");
+ });
+}
+function renderSabounaChrome(){
+ var quick=T(["المؤشرات الحية","المحلّل المعجمي","LL(1)","التحسين","السجلّات","كيف أستخدم المختبر؟"],
+  ["Live KPIs","Lexer","LL(1)","Optimization","Registers","How do I use the lab?"]);
+ $("sabQuick").innerHTML="";
+ quick.forEach(function(q){
+  var b=document.createElement("button");b.type="button";b.textContent=q;
+  b.addEventListener("click",function(){$("sabInput").value=q;askSabouna();});
+  $("sabQuick").appendChild(b);});
+ $("sabInput").placeholder=T("اسأل صابونة عن المختبر أو مؤشراته…","Ask Sabouna about the lab or its KPIs…");
+ $("sabInput").setAttribute("aria-label",T("اسأل صابونة AI","Ask Sabouna AI"));
+}
+function setBackgroundInert(on){
+ [document.querySelector(".wrap"),$("sabBtn")].forEach(function(el){
+  if(el&&"inert" in el)el.inert=on;});
+}
+function openSabouna(){
+ $("sabPanel").classList.add("open");
+ $("sabBtn").setAttribute("aria-expanded","true");
+ setBackgroundInert(true);
+ if(!sabGreeted){sabGreeted=true;
+  sabAdd(T("أهلاً! أنا صابونة AI، مساعدة هذا المختبر. اسألني عن المؤشرات الحية أو أي قسم من الأقسام العشرة.",
+   "Hi! I am Sabouna AI, this lab's assistant. Ask me about the live KPIs or any of the ten modules."),"bot");}
+ $("sabInput").focus();
+}
+function closeSabouna(){
+ $("sabPanel").classList.remove("open");
+ $("sabBtn").setAttribute("aria-expanded","false");
+ setBackgroundInert(false);
+ $("sabBtn").focus();
+}
+$("sabBtn").addEventListener("click",function(){
+ $("sabPanel").classList.contains("open")?closeSabouna():openSabouna();});
+$("sabClose").addEventListener("click",closeSabouna);
+document.addEventListener("keydown",function(e){
+ if(!$("sabPanel").classList.contains("open"))return;
+ if(e.key==="Escape"){closeSabouna();return;}
+ if(e.key==="Tab"){
+  var focusables=Array.prototype.slice.call(
+   $("sabPanel").querySelectorAll("button,input")).filter(function(el){return !el.disabled;});
+  if(!focusables.length)return;
+  var first=focusables[0],last=focusables[focusables.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  else if(focusables.indexOf(document.activeElement)<0){e.preventDefault();first.focus();}
+ }});
+$("sabSend").addEventListener("click",askSabouna);
+$("sabInput").addEventListener("keydown",function(e){if(e.key==="Enter")askSabouna();});
+/* eyes follow pointer/touch */
+function moveEyes(x,y){
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var btn=$("sabBtn"),r=btn.getBoundingClientRect();
+ var cx=r.left+r.width/2,cy=r.top+r.height/2;
+ var dx=x-cx,dy=y-cy,d=Math.max(1,Math.hypot(dx,dy));
+ var mx=Math.max(-3,Math.min(3,dx/d*3)),my=Math.max(-2.5,Math.min(2.5,dy/d*2.5));
+ document.querySelectorAll("#sabBtn .pupil").forEach(function(p){
+  p.style.transform="translate("+mx+"px,"+my+"px)";});
+}
+document.addEventListener("pointermove",function(e){moveEyes(e.clientX,e.clientY);},{passive:true});
+document.addEventListener("pointerdown",function(e){moveEyes(e.clientX,e.clientY);},{passive:true});
+document.addEventListener("touchmove",function(e){
+ if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+
+/* ---------- wiring ---------- */
+INPUT_IDS.forEach(function(id){
+ $(id).addEventListener("input",function(){
+  if(id==="csvText"){state.csvSynthetic=($("csvText").value===SYNTHETIC_CSV);
+   $("csvStatus").textContent="";}
+  recompute(true);
+ });
+});
+$("csvRestore").addEventListener("click",function(){
+ $("csvText").value=SYNTHETIC_CSV;state.csvSynthetic=true;
+ $("csvStatus").textContent=T("استُعيدت العيّنة الاصطناعية الموسومة.","Synthetic sample restored.");
+ addEvent("استُعيدت عيّنة CSV الاصطناعية.","Synthetic CSV sample restored.");
+ recompute(true);
+});
+$("csvFile").addEventListener("change",function(){
+ var f=$("csvFile").files&&$("csvFile").files[0];
+ $("csvFile").value="";
+ if(!f)return;
+ if(f.size>200000){$("csvStatus").textContent=T("الملف أكبر من 200000 بايت — رُفض.","File larger than 200,000 bytes — rejected.");return;}
+ var reader=new FileReader();
+ reader.onload=function(){
+  $("csvText").value=String(reader.result||"");
+  state.csvSynthetic=($("csvText").value===SYNTHETIC_CSV);
+  $("csvStatus").textContent=T("رُفع الملف: ","Uploaded file: ")+f.name;
+  addEvent("رُفع ملف CSV من المستخدم.","User CSV file uploaded.");
+  recompute(true);
+ };
+ reader.onerror=function(){$("csvStatus").textContent=T("تعذّرت قراءة الملف.","Could not read the file.");};
+ reader.readAsText(f);
+});
+$("exportCsv").addEventListener("click",function(){doExport("csv");});
+$("exportJson").addEventListener("click",function(){doExport("json");});
+$("langBtn").addEventListener("click",function(){
+ lang=lang==="ar"?"en":"ar";applyLang();
+ addEvent("بُدّلت اللغة إلى العربية مع حفظ كل المدخلات.","Language switched to English, all inputs preserved.");
+});
+var resizeTimer=null;
+window.addEventListener("resize",function(){
+ canvasGen++;
+ clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(function(){if(lastCompute){drawDashChart(lastCompute);drawCsvChart(lastCompute);}},150);
+});
+/* scroll progress + glow */
+document.addEventListener("scroll",function(){
+ var h=document.documentElement;
+ var max=h.scrollHeight-h.clientHeight;
+ $("mzScroll").style.width=(max>0?100*h.scrollTop/max:0)+"%";
+},{passive:true});
+document.addEventListener("pointermove",function(e){
+ var g=$("mzGlow");g.classList.add("shown");
+ g.style.transform="translate("+(e.clientX-170)+"px,"+(e.clientY-170)+"px)";
+},{passive:true});
+
+/* MORTADA ANIMATION SYSTEM v2 — living hero (compiler pipeline + parse tree),
+   single rAF, DPR<=1.5, pause when hidden, reduced-motion static frame,
+   content never hidden. MZ-ANIM-V2 */
+(function(){
+ var hero=$("heroCanvas"),bg=$("mzCanvas");
+ var mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+ var reduced=!!(mq&&mq.matches);
+ var heroVisible=true;
+ var stages=["Source","Lexer","Parser","AST","IR","Optimize","Codegen"];
+ var tokens=["int","id","=","42",";","if","(","id",">","0",")","return"];
+ var particles=[];
+ for(var i=0;i<42;i++)particles.push({x:Math.random(),y:Math.random(),
+  vx:(Math.random()-.5)*.0006,vy:(Math.random()-.5)*.0006,
+  r:1+Math.random()*2,c:["#34d399","#38bdf8","#a78bfa"][i%3]});
+ function drawHero(t){
+  var s=setupCanvas(hero,window.innerWidth<=640?278:300),ctx=s.ctx,W=s.w,H=s.h;
+  ctx.clearRect(0,0,W,H);
+  var n=stages.length,bw=Math.min(118,(W-30)/n-8),bh=44;
+  var totalW=n*bw+(n-1)*8,x0=(W-totalW)/2,y0=26;
+  ctx.strokeStyle="rgba(56,189,248,.55)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x0+bw/2,y0+bh/2);ctx.lineTo(x0+totalW-bw/2,y0+bh/2);ctx.stroke();
+  ctx.lineWidth=1;
+  var stageLabels=W<560?["Src","Lex","Parse","AST","IR","Opt","Gen"]:stages;
+  stages.forEach(function(name,i){name=stageLabels[i];
+   var x=x0+i*(bw+8),pulse=.5+.5*Math.sin(t/420+i*.9);
+   ctx.fillStyle="rgba(10,24,48,.92)";
+   ctx.strokeStyle=["#34d399","#38bdf8","#a78bfa"][i%3];
+   ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=6+10*pulse;
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x,y0,bw,bh,12);else ctx.rect(x,y0,bw,bh);
+   ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+   ctx.fillStyle="#e8f4ff";ctx.font="700 "+Math.max(10,Math.min(14,bw/6.4))+"px system-ui";
+   ctx.textAlign="center";ctx.fillText(name,x+bw/2,y0+bh/2+5);
+  });
+  /* flowing tokens along pipeline */
+  ctx.font="700 "+(W<560?9:11)+"px ui-monospace,monospace";
+  for(var k=0;k<tokens.length;k+=(W<560?2:1)){
+   var prog=((t/5200)+(k/tokens.length))%1;
+   var x=x0+bw/2+prog*(totalW-bw);
+   var y=y0+bh+26+Math.sin(t/300+k)*4;
+   var label=tokens[k],tw=ctx.measureText(label).width+14;
+   ctx.fillStyle="rgba(52,211,153,.16)";ctx.strokeStyle="rgba(52,211,153,.7)";
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x-tw/2,y-12,tw,22,11);else ctx.rect(x-tw/2,y-12,tw,22);
+   ctx.fill();ctx.stroke();
+   ctx.fillStyle="#a7f3d0";ctx.textAlign="center";ctx.fillText(label,x,y+3);
+  }
+  /* parse tree */
+  var cx=W/2,ty=y0+bh+74;
+  var levels=[[0],[-1,1],[-1.6,-.55,.55,1.6]];
+  var spread=Math.min(120,W/6.4);
+  ctx.strokeStyle="rgba(167,139,250,.65)";
+  levels.forEach(function(row,li){
+   if(li===0)return;
+   row.forEach(function(off,ri){
+    var parentOff=levels[li-1][Math.floor(ri/2)];
+    ctx.beginPath();
+    ctx.moveTo(cx+parentOff*spread,ty+(li-1)*52);
+    ctx.lineTo(cx+off*spread,ty+li*52);ctx.stroke();});
+  });
+  var labels=[["E"],["T","E'"],["F","T'","+" ,"id"]];
+  levels.forEach(function(row,li){
+   row.forEach(function(off,ri){
+    var x=cx+off*spread,y=ty+li*52;
+    var pulse=.5+.5*Math.sin(t/380+li*1.4+ri);
+    ctx.fillStyle="rgba(10,24,48,.95)";
+    ctx.strokeStyle=li===0?"#38bdf8":(li===1?"#a78bfa":"#34d399");
+    ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=5+9*pulse;
+    ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle="#e8f4ff";ctx.font="700 11px system-ui";ctx.textAlign="center";
+    ctx.fillText(labels[li][ri]||"·",x,y+4);
+   });});
+ }
+ function drawBg(){
+  var dpr=Math.min(1.5,window.devicePixelRatio||1);
+  var W=window.innerWidth,H=window.innerHeight;
+  if(bg.width!==Math.round(W*dpr)||bg.height!==Math.round(H*dpr)||bg._mzDpr!==dpr){
+   bg.width=Math.round(W*dpr);bg.height=Math.round(H*dpr);bg._mzDpr=dpr;}
+  var ctx=bg.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(function(p){
+   p.x+=p.vx;p.y+=p.vy;
+   if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;
+   ctx.fillStyle=p.c;ctx.globalAlpha=.75;
+   ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r,0,7);ctx.fill();});
+  ctx.globalAlpha=1;
+ }
+ var rafId=null;
+ function frame(t){
+  if(document.hidden||reduced){rafId=null;return;}
+  if(heroVisible)drawHero(t);
+  drawBg();
+  rafId=requestAnimationFrame(frame);
+ }
+ function startLoop(){if(rafId===null&&!reduced&&!document.hidden)rafId=requestAnimationFrame(frame);}
+ function stopLoop(){if(rafId!==null){cancelAnimationFrame(rafId);rafId=null;}}
+ if(typeof IntersectionObserver!=="undefined"){
+  var io=new IntersectionObserver(function(entries){
+   entries.forEach(function(en){
+    if(en.target===hero)heroVisible=en.isIntersecting;
+    if(en.target.classList)en.target.classList.toggle("offscreen",!en.isIntersecting);
+   });
+  },{threshold:0.02});
+  io.observe(hero);
+  var heroHead=document.querySelector(".hero");
+  if(heroHead)io.observe(heroHead);
+  document.querySelectorAll("section").forEach(function(sec){io.observe(sec);});
+ }
+ if(mq){
+  var onMqChange=function(e){
+   reduced=!!e.matches;
+   if(reduced){stopLoop();canvasGen++;drawHero(1200);
+    var bctx=bg.getContext("2d");if(bctx)bctx.clearRect(0,0,bg.width,bg.height);}
+   else startLoop();
+  };
+  if(mq.addEventListener)mq.addEventListener("change",onMqChange);
+  else if(mq.addListener)mq.addListener(onMqChange);
+ }
+ var animResizeTimer=null;
+ window.addEventListener("resize",function(){
+  clearTimeout(animResizeTimer);
+  animResizeTimer=setTimeout(function(){if(reduced)drawHero(1200);},160);
+ });
+ if(reduced){drawHero(1200);}
+ else startLoop();
+ document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)startLoop();
+ });
+})();
+
+/* ---------- init ---------- */
+$("csvText").value=SYNTHETIC_CSV;
+state.csvSynthetic=true;
+applyLang();
+addEvent("بدأ LAB 76: لوحة 14 مؤشراً محسوبة من المدخلات الافتراضية (عيّنات اصطناعية موسومة).",
+ "LAB 76 started: 14-KPI dashboard computed from default inputs (labelled synthetic samples).");
+</script>
+</body>
+</html>

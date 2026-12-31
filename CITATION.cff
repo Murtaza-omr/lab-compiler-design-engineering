@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 76 — Compiler Design & Programming Languages Engineering Lab"
+authors:
+  - given-names: "Mortada"
+    family-names: "Frank Walter"
+    alias: "المطور مرتضى / Developer Mortada (MURTAZA)"
+version: "1.0.0"
+date-released: "2026-12-31"
+url: "https://murtaza-omr.github.io/lab-compiler-design-engineering/"
+repository-code: "https://github.com/Murtaza-omr/lab-compiler-design-engineering"
+license: MIT
+abstract: "Interactive bilingual educational compiler design lab: lexer, regex-to-NFA Thompson construction and simulation, FIRST/FOLLOW and LL(1), Pratt expression parser with AST, scoped type checking, three-address code, constant-folding/dead-code optimization, CFG dominators and liveness, Chaitin register allocation, strict compile-log CSV analysis. Simplified/educational models labelled, synthetic samples labelled."
